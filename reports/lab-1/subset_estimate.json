@@ -1,0 +1,170 @@
+{
+ "Physics": {
+  "subcats_total": 16,
+  "subcats_kept": 13,
+  "pages_in_root": 149,
+  "estimated_articles": 468,
+  "top_subcats": [
+   [
+    "Category:Basic physics ideas",
+    75
+   ],
+   [
+    "Category:Energy",
+    61
+   ],
+   [
+    "Category:Physical quantity",
+    40
+   ],
+   [
+    "Category:Time",
+    36
+   ],
+   [
+    "Category:Laws of physics",
+    28
+   ]
+  ]
+ },
+ "Chemistry": {
+  "subcats_total": 21,
+  "subcats_kept": 15,
+  "pages_in_root": 147,
+  "estimated_articles": 359,
+  "top_subcats": [
+   [
+    "Category:Chemical processes",
+    40
+   ],
+   [
+    "Category:Chemical bonding",
+    28
+   ],
+   [
+    "Category:Chemicals",
+    28
+   ],
+   [
+    "Category:Periodic table",
+    21
+   ],
+   [
+    "Category:Chemical elements",
+    19
+   ]
+  ]
+ },
+ "Astronomy": {
+  "subcats_total": 20,
+  "subcats_kept": 18,
+  "pages_in_root": 86,
+  "estimated_articles": 484,
+  "top_subcats": [
+   [
+    "Category:Constellations",
+    92
+   ],
+   [
+    "Category:Astrophysics",
+    64
+   ],
+   [
+    "Category:Cosmology",
+    50
+   ],
+   [
+    "Category:Solar System",
+    32
+   ],
+   [
+    "Category:Astronomy templates",
+    24
+   ]
+  ]
+ },
+ "Biology": {
+  "subcats_total": 16,
+  "subcats_kept": 13,
+  "pages_in_root": 74,
+  "estimated_articles": 227,
+  "top_subcats": [
+   [
+    "Category:Biological reproduction",
+    51
+   ],
+   [
+    "Category:Geography",
+    25
+   ],
+   [
+    "Category:Biology templates",
+    12
+   ],
+   [
+    "Category:Life",
+    12
+   ],
+   [
+    "Category:Biological databases",
+    11
+   ]
+  ]
+ },
+ "Geology": {
+  "subcats_total": 21,
+  "subcats_kept": 18,
+  "pages_in_root": 85,
+  "estimated_articles": 345,
+  "top_subcats": [
+   [
+    "Category:Landforms",
+    55
+   ],
+   [
+    "Category:Lagerstätten",
+    31
+   ],
+   [
+    "Category:Mining",
+    27
+   ],
+   [
+    "Category:Minerals",
+    19
+   ],
+   [
+    "Category:Soil",
+    18
+   ]
+  ]
+ },
+ "Earth sciences": {
+  "subcats_total": 11,
+  "subcats_kept": 11,
+  "pages_in_root": 31,
+  "estimated_articles": 318,
+  "top_subcats": [
+   [
+    "Category:Geology",
+    85
+   ],
+   [
+    "Category:Meteorology",
+    66
+   ],
+   [
+    "Category:Oceanography",
+    32
+   ],
+   [
+    "Category:Plate tectonics",
+    21
+   ],
+   [
+    "Category:Geodesy",
+    18
+   ]
+  ]
+ }
+}

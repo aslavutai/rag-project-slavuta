@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 560" width="1010" height="560" font-family="Times New Roman, serif" font-size="15">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1010" height="560" fill="#ffffff"/>
+
+  <!-- Офлайн -->
+  <rect x="10" y="10" width="990" height="245" rx="10" fill="#f6f8fb" stroke="#b9c4d4" stroke-dasharray="6 4"/>
+  <text x="25" y="35" font-weight="bold" fill="#33415c">Офлайн-фаза: індексація (Лаб. 2–3)</text>
+
+  <g stroke="#444" stroke-width="1.5">
+    <rect x="30"  y="75" width="200" height="85" rx="8" fill="#eef2f7"/>
+    <rect x="280" y="75" width="200" height="85" rx="8" fill="#e8f3ea"/>
+    <rect x="530" y="75" width="200" height="85" rx="8" fill="#fdf1e0"/>
+    <rect x="780" y="75" width="200" height="85" rx="8" fill="#eef2f7"/>
+  </g>
+  <g text-anchor="middle" fill="#111">
+    <text x="130" y="105" font-weight="bold">Корпус даних</text>
+    <text x="130" y="127">Simple English Wikipedia</text>
+    <text x="130" y="147">(Hugging Face, CC BY-SA)</text>
+
+    <text x="380" y="97" font-weight="bold">Пайплайн прийому даних</text>
+    <text x="380" y="116">очищення → чанкування</text>
+    <text x="380" y="134">чанки 200–500 слів,</text><text x="380" y="152">перекриття 10–20%</text>
+
+    <text x="630" y="105" font-weight="bold">Модель ембедингів</text>
+    <text x="630" y="127">bge-small-en-v1.5</text>
+    <text x="630" y="147">(sentence-transformers, CPU)</text>
+
+    <text x="880" y="105" font-weight="bold">Векторний індекс</text>
+    <text x="880" y="127">Chroma (локально)</text>
+    <text x="880" y="147">вектори + метадані чанків</text>
+  </g>
+  <g stroke="#333" stroke-width="1.8" fill="none" marker-end="url(#ar)">
+    <path d="M230 117 H278"/>
+    <path d="M480 117 H528"/>
+    <path d="M730 117 H778"/>
+  </g>
+  <g font-size="13" fill="#444" text-anchor="middle">
+    <text x="255" y="108">тексти</text>
+    <text x="505" y="108">чанки</text>
+    <text x="755" y="108">вектори</text>
+  </g>
+
+  <!-- Онлайн -->
+  <rect x="10" y="275" width="990" height="275" rx="10" fill="#fbf9f4" stroke="#d6c9ac" stroke-dasharray="6 4"/>
+  <text x="25" y="300" font-weight="bold" fill="#5c4a22">Онлайн-фаза: обробка запиту (Лаб. 4)</text>
+
+  <g stroke="#444" stroke-width="1.5">
+    <rect x="30"  y="340" width="200" height="85" rx="8" fill="#eae8f7"/>
+    <rect x="280" y="340" width="200" height="85" rx="8" fill="#e8f3ea"/>
+    <rect x="530" y="340" width="200" height="85" rx="8" fill="#e8f3ea"/>
+    <rect x="780" y="340" width="200" height="85" rx="8" fill="#fdf1e0"/>
+    <rect x="780" y="455" width="200" height="75" rx="8" fill="#e8f3ea"/>
+  </g>
+  <g text-anchor="middle" fill="#111">
+    <text x="130" y="372" font-weight="bold">Інтерфейс користувача</text>
+    <text x="130" y="395">CLI: запит і відповідь</text>
+
+    <text x="380" y="368" font-weight="bold">Ретривер</text>
+    <text x="380" y="390">щільний пошук + BM25</text>
+    <text x="380" y="410">злиття RRF (k = 60)</text>
+
+    <text x="630" y="368" font-weight="bold">Побудова промпта</text>
+    <text x="630" y="390">top-3…5 чанків +</text>
+    <text x="630" y="410">інструкції про цитування</text>
+
+    <text x="880" y="368" font-weight="bold">Модель генерації</text>
+    <text x="880" y="390">Ollama: Llama 3.2 3B</text>
+    <text x="880" y="410">(локально, безкоштовно)</text>
+
+    <text x="880" y="485" font-weight="bold">Валідатор виходу</text>
+    <text x="880" y="507">цитати ∈ знайдені чанки</text>
+  </g>
+  <g stroke="#333" stroke-width="1.8" fill="none" marker-end="url(#ar)">
+    <path d="M230 382 H278"/>
+    <path d="M480 382 H528"/>
+    <path d="M730 382 H778"/>
+    <path d="M880 425 V453"/>
+    <path d="M778 492 H130 V427"/>
+    <!-- пошук в індексі -->
+    <path d="M880 160 V236 H400 V338"/>
+  </g>
+  <!-- ембединг запиту -->
+  <path d="M630 160 V212 H345 V338" stroke="#333" stroke-width="1.6" fill="none" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+  <g font-size="13" fill="#444">
+    <text x="236" y="374" text-anchor="start">запит</text>
+    <text x="486" y="374">top-K</text>
+    <text x="736" y="374">промпт</text>
+    <text x="890" y="445">відповідь</text>
+    <text x="400" y="486" text-anchor="middle">відповідь + цитати (або відмова)</text>
+    <text x="870" y="228" text-anchor="end">пошук top-K найближчих векторів</text>
+    <text x="640" y="205" text-anchor="start">ембединг запиту (та сама модель)</text>
+  </g>
+</svg>
