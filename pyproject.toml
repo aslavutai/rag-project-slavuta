@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-project-slavuta"
+version = "0.2.0"
+description = "RAG-система: помічник з пояснення наукових понять (навчальний проєкт)"
+requires-python = ">=3.9"
+dependencies = [
+  "datasets",          # завантаження корпусу (ingest download)
+  "beautifulsoup4",    # очищення HTML (ingest clean)
+  "pyyaml",            # конфігурація
+]
+
+[project.optional-dependencies]
+embeddings = ["sentence-transformers", "chromadb"]   # Лаб. 3
+retrieval = ["rank_bm25"]                            # Лаб. 4
+generation = ["ollama"]                              # Лаб. 4
+dev = ["pytest"]
+
+[project.scripts]
+rag = "rag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

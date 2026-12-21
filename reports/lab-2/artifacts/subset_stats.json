@@ -1,0 +1,122 @@
+{
+ "roots": {
+  "Physics": {
+   "subcats_total": 16,
+   "subcats_kept": 12,
+   "dropped_subcats": [
+    "Nobel Prize in Physics",
+    "Physicists",
+    "Physics stubs",
+    "Physics templates"
+   ],
+   "raw_articles": 453,
+   "new_unique": 418
+  },
+  "Chemistry": {
+   "subcats_total": 21,
+   "subcats_kept": 14,
+   "dropped_subcats": [
+    "Branches of chemistry",
+    "Chemical companies",
+    "Chemistry lists",
+    "Chemistry stubs",
+    "Chemistry templates",
+    "Chemists",
+    "Nobel Prize in Chemistry"
+   ],
+   "raw_articles": 353,
+   "new_unique": 321
+  },
+  "Astronomy": {
+   "subcats_total": 20,
+   "subcats_kept": 17,
+   "dropped_subcats": [
+    "Astronomers",
+    "Astronomical organizations",
+    "Astronomy templates"
+   ],
+   "raw_articles": 452,
+   "new_unique": 416
+  },
+  "Biology": {
+   "subcats_total": 16,
+   "subcats_kept": 11,
+   "dropped_subcats": [
+    "Biologists",
+    "Biology books",
+    "Biology stubs",
+    "Biology templates",
+    "Geography"
+   ],
+   "raw_articles": 190,
+   "new_unique": 174
+  },
+  "Geology": {
+   "subcats_total": 21,
+   "subcats_kept": 17,
+   "dropped_subcats": [
+    "Earthquakes",
+    "Geologists",
+    "Geology by country",
+    "Geology templates"
+   ],
+   "raw_articles": 338,
+   "new_unique": 312
+  },
+  "Earth sciences": {
+   "subcats_total": 11,
+   "subcats_kept": 10,
+   "dropped_subcats": [
+    "Physical geography"
+   ],
+   "raw_articles": 298,
+   "new_unique": 172
+  }
+ },
+ "unique_before_title_filter": 1813,
+ "removed_by_title_filter": 47,
+ "final": 1766,
+ "removed_examples": [
+  "12-hour clock",
+  "1925 Geneva Protocol",
+  "1I/ʻOumuamua",
+  "2012 VP113",
+  "2023 KQ14",
+  "24-hour clock",
+  "2MASS",
+  "4D",
+  "88 modern constellations by area",
+  "List of Jupiter's moons",
+  "List of Neptune's moons",
+  "List of Salticidae genera",
+  "List of Solar System objects",
+  "List of Solar System objects by mass",
+  "List of U.S. state minerals, rocks, stones and gemstones",
+  "List of Uranus' moons",
+  "List of adjectivals and demonyms of astronomical bodies",
+  "List of astronomers",
+  "List of biologists",
+  "List of chemicals in doping cases in sport",
+  "List of comets",
+  "List of countries by oil use",
+  "List of craters on Puck",
+  "List of data references for chemical elements",
+  "List of elements",
+  "List of elements by symbol",
+  "List of environment topics",
+  "List of exoplanets",
+  "List of extinction events",
+  "List of galaxies",
+  "List of geological features on Ariel",
+  "List of geological features on Miranda",
+  "List of minerals",
+  "List of minor planets: 108001–109000",
+  "List of most luminous stars",
+  "List of nearest galaxies",
+  "List of physics topics",
+  "List of planets",
+  "List of possible dwarf planets",
+  "List of rock types"
+ ],
+ "multi_category_articles": 234
+}

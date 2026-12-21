@@ -5,7 +5,11 @@ prop=categoryinfo дізнаємось, скільки статей містит
 не завантажуються (мало запитів до API). Результат — оцінка зверху, бо одна
 стаття може входити в кілька категорій.
 
-Запуск: python estimate_science_subset.py  ->  reports/lab-1/subset_estimate.json
+Разова робота Лаб. 1 (самодостатній скрипт, лише стандартна бібліотека); фільтр шумових
+підкатегорій тут свідомо лишено у версії Лаб. 1, щоб відтворювати цифри зі звіту.
+Остаточний відбір робить стадія `rag ingest select` (розширений фільтр із config.yaml).
+
+Запуск: python scripts/estimate_science_subset.py  ->  reports/lab-1/artifacts/subset_estimate.json
 """
 import json
 import re
@@ -78,6 +82,6 @@ for root in ROOTS:
     print(f"{root:15s} підкатегорій {len(subs):3d} -> {len(kept):3d} | "
           f"статей (оцінка) {total:5d} | топ: {top[:3]}", flush=True)
 
-out = Path(__file__).resolve().parents[2] / "reports" / "lab-1" / "subset_estimate.json"
+out = Path(__file__).resolve().parents[1] / "reports" / "lab-1" / "artifacts" / "subset_estimate.json"
 out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 print("Разом (верхня оцінка):", sum(v["estimated_articles"] for v in report.values()))

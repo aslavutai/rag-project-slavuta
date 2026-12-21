@@ -1,31 +1,21 @@
 # rag-project-slavuta
 
-Навчальний наскрізний проєкт: RAG-система (Retrieval-Augmented Generation)
-«Помічник з пояснення наукових понять» над підмножиною Simple English Wikipedia.
-Дисципліна «Технології розробки гібридних систем штучного інтелекту», ХНУРЕ.
+RAG-система (Retrieval-Augmented Generation) — **помічник з пояснення наукових понять**.
+Користувач ставить англійською запитання на кшталт *«Why is the sky blue?»*, система знаходить
+релевантні уривки в корпусі Simple English Wikipedia (тематика «природничі науки») і формує коротку
+відповідь із посиланнями на джерела; якщо відповіді в корпусі немає, вона відмовляється.
+Навчальний проєкт з дисципліни «Технології розробки гібридних систем штучного інтелекту» (ХНУРЕ).
+Повний опис сценарію — [reports/lab-1/scenario.md](reports/lab-1/scenario.md).
 
-> Стан: **Лабораторна 1 (проєктування)**, тег `lab-1`. Реалізація — у Лабораторних 2–5.
+## Стан
 
-## Сценарій
-
-Студент першого курсу чи старшокласник ставить англійською запитання на
-кшталт *«Why is the sky blue?»*. Система знаходить релевантні уривки з
-тематичного корпусу «природничі науки» та формує коротку (3–6 речень)
-відповідь із посиланнями на джерела. Якщо в корпусі немає відповіді, система
-відмовляється відповідати. Повний опис — [reports/lab-1/scenario.md](reports/lab-1/scenario.md).
-
-## Технологічний стек (усе безкоштовне, локальне)
-
-| Рішення | Вибір |
-|---|---|
-| Мова програмування | Python 3.10+ |
-| Векторне сховище | Chroma (локальний persistent-режим) |
-| Модель ембедингів | `BAAI/bge-small-en-v1.5` (sentence-transformers, CPU) |
-| Розріджений пошук | `rank_bm25` |
-| Модель генерації | Llama 3.2 3B через Ollama |
-| Корпус | `wikimedia/wikipedia`, конфігурація `20231101.simple` (CC BY-SA 3.0 / GFDL) |
-
-Обґрунтування — [reports/lab-1/corpus-and-stack.md](reports/lab-1/corpus-and-stack.md).
+| Лабораторна | Що зроблено | Тег | Де |
+|---|---|---|---|
+| 1. Проєктування | сценарій, корпус, стек, архітектура | `lab-1` | [reports/lab-1/](reports/lab-1/) |
+| 2. Збір даних | відбір, завантаження, очищення, чанкування, data card | `lab-2` | [reports/lab-2/](reports/lab-2/), `src/rag/ingest/` |
+| 3. Ембединги | векторний індекс, Recall@k | — | `src/rag/embeddings/` (заплановано) |
+| 4. Пошук і генерація | dense + BM25 + RRF, Ollama, цитати | — | `src/rag/retrieval/`, `src/rag/generation/` (заплановано) |
+| 5. Тестування | gold-set, поведінкові й метаморфні тести | — | `src/rag/evaluation/` (заплановано) |
 
 ## Архітектура
 
@@ -33,42 +23,65 @@
 
 Опис компонентів — [reports/lab-1/architecture.md](reports/lab-1/architecture.md).
 
+## Стек (безкоштовний, локальний)
+
+Python 3.9+ · Chroma · `BAAI/bge-small-en-v1.5` (sentence-transformers) · `rank_bm25` ·
+Llama 3.2 3B через Ollama · корпус `wikimedia/wikipedia` `20231101.simple` (CC BY-SA 3.0 / GFDL).
+Обґрунтування — [reports/lab-1/corpus-and-stack.md](reports/lab-1/corpus-and-stack.md).
+
 ## Встановлення
 
-1. Python 3.10+ і Git.
-2. Віртуальне середовище та залежності:
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
 
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
+Для наступних лабораторних: `pip install -e ".[embeddings,retrieval,generation]"` та
+[Ollama](https://ollama.com/download) з моделлю `ollama pull llama3.2:3b`.
 
-3. Ollama (https://ollama.com/download), потім модель:
+> Якщо шлях до теки містить не-ASCII символи (кирилицю) і Python старіший за 3.10, `pip install -e` може
+> зламати запуск Python. Тоді замість встановлення користуйтеся `rag.cmd` або `python -m rag` із
+> `PYTHONPATH=src` (див. нижче): вони не потребують встановлення пакета.
 
-   ```powershell
-   ollama pull llama3.2:3b
-   ```
+## Запуск стадій конвеєра з консолі
 
-4. Перша перевірка корпусу (стрімить лише кілька сотень записів):
+Кожна стадія запускається окремо; вихід однієї — вхід наступної (шляхи в `config/config.yaml`).
 
-   ```powershell
-   python src/ingest/corpus_preview.py 300
-   ```
+```powershell
+rag ingest select      # відібрати заголовки за категоріями (мережа, повільно; результат у git)
+rag ingest download    # завантажити тексти відібраних статей з Hugging Face
+rag ingest clean       # очистити: UTF-8, HTML, службовий хвіст, фільтр ≥ 100 символів
+rag ingest chunk       # чанки по 300 слів із перекриттям 15%
+rag ingest all         # download + clean + chunk
+rag status             # які артефакти вже створено
+```
 
-Модель `bge-small-en-v1.5` (~130 МБ) завантажиться автоматично під час першого
-запуску коду з Лабораторної 3.
+Те саме без встановлення пакета:
+
+```powershell
+.\rag.cmd ingest clean                      # Windows
+python -m rag.ingest.clean                  # окремий модуль (потрібен PYTHONPATH=src)
+rag --config інший.yaml ingest chunk        # інша конфігурація
+```
+
+Допоміжні разові інструменти — у [scripts/](scripts/) (`corpus_preview.py`, `estimate_science_subset.py`,
+`make_data_card.py`). Тести: `pytest`.
 
 ## Структура репозиторію
 
 ```
-config/             параметри проєкту (config.yaml)
-data/               корпус та індекси (не комітяться, див. .gitignore)
-reports/lab-N/      звіти до лабораторних
-src/ingest/         отримання, очищення та чанкування даних (Лаб. 2)
-src/embeddings/     ембединги та векторний індекс (Лаб. 3)
-src/retrieval/      щільний, BM25 та гібридний пошук (Лаб. 4)
-src/generation/     промпт, виклик LLM, валідація цитат (Лаб. 4)
-src/evaluation/     оцінювання та тести (Лаб. 3, 5)
-tests/              оцінювальні набори та автотести
+config/config.yaml     єдине джерело параметрів (шляхи, чанкування, моделі, пошук)
+data/                  дані стадій (див. data/README.md); у git лише відбір заголовків і чанки
+src/rag/
+  cli.py, config.py    команда `rag`, завантаження конфігурації
+  ingest/              select → download → clean → chunk                       (Лаб. 2)
+  embeddings/          ембединги та векторний індекс                           (Лаб. 3)
+  retrieval/           щільний пошук, BM25, злиття RRF                         (Лаб. 4)
+  generation/          промпт, виклик LLM, перевірка цитат                     (Лаб. 4)
+  evaluation/          метрики, gold-set, тести                                (Лаб. 3, 5)
+scripts/               разові інструменти (огляд корпусу, генерація data card)
+tests/                 автотести (pytest)
+reports/lab-N/         те, що здається: звіт, data card; artifacts/ — статистика стадій
+rag.cmd                запуск `rag` без встановлення пакета (Windows)
 ```

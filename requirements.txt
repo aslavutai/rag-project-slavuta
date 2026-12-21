@@ -1,9 +1,0 @@
-# Залежності проєкту (встановлюються за потреби в Лабораторних 2–5).
-datasets
-beautifulsoup4
-sentence-transformers
-chromadb
-rank_bm25
-ollama
-pyyaml
-pytest

@@ -1,0 +1,182 @@
+{
+ "docs": 1533,
+ "chunks": 2383,
+ "chunk_size_words": 300,
+ "overlap_ratio": 0.15,
+ "step_words": 255,
+ "mean_chunk_words": 190.1,
+ "median_chunk_words": 190,
+ "min_chunk_words": 14,
+ "max_chunk_words": 300,
+ "chunks_full_size": 851,
+ "docs_single_chunk": 1129,
+ "docs_multi_chunk": 404,
+ "max_chunks_per_doc": 21,
+ "total_words": 414700,
+ "mean_doc_words": 270.5,
+ "top20_words_raw": [
+  [
+   "the",
+   31170
+  ],
+  [
+   "of",
+   15414
+  ],
+  [
+   "is",
+   10898
+  ],
+  [
+   "and",
+   9485
+  ],
+  [
+   "in",
+   9271
+  ],
+  [
+   "to",
+   7601
+  ],
+  [
+   "are",
+   4639
+  ],
+  [
+   "that",
+   4125
+  ],
+  [
+   "it",
+   4094
+  ],
+  [
+   "or",
+   3054
+  ],
+  [
+   "as",
+   2985
+  ],
+  [
+   "for",
+   2700
+  ],
+  [
+   "by",
+   2669
+  ],
+  [
+   "this",
+   2553
+  ],
+  [
+   "be",
+   2401
+  ],
+  [
+   "from",
+   2323
+  ],
+  [
+   "an",
+   2264
+  ],
+  [
+   "on",
+   2088
+  ],
+  [
+   "can",
+   2065
+  ],
+  [
+   "with",
+   1964
+  ]
+ ],
+ "top20_words_no_stopwords": [
+  [
+   "energy",
+   1245
+  ],
+  [
+   "used",
+   1228
+  ],
+  [
+   "called",
+   1138
+  ],
+  [
+   "earth",
+   1035
+  ],
+  [
+   "time",
+   993
+  ],
+  [
+   "water",
+   910
+  ],
+  [
+   "two",
+   875
+  ],
+  [
+   "many",
+   788
+  ],
+  [
+   "light",
+   780
+  ],
+  [
+   "different",
+   711
+  ],
+  [
+   "very",
+   705
+  ],
+  [
+   "mass",
+   700
+  ],
+  [
+   "between",
+   687
+  ],
+  [
+   "same",
+   647
+  ],
+  [
+   "like",
+   646
+  ],
+  [
+   "made",
+   643
+  ],
+  [
+   "up",
+   627
+  ],
+  [
+   "example",
+   616
+  ],
+  [
+   "first",
+   606
+  ],
+  [
+   "years",
+   586
+  ]
+ ],
+ "vocabulary": 21019
+}

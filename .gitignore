@@ -1,9 +1,22 @@
+# середовища та кеші
 .venv/
 venv/
 __pycache__/
 *.pyc
+*.egg-info/
+
+# дані: генеруються конвеєром; комітяться лише відбір заголовків та чанки (малі)
 data/*
+!data/README.md
 !data/.gitkeep
+!data/selection/
+!data/selection/science_titles.txt
+!data/chunks/
+!data/chunks/chunks.jsonl
+
 # методичні вказівки викладача — не частина проєкту
 Методичні вказівки.pdf
+
+# службове
 .claude/
+.progress/

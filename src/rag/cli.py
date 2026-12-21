@@ -1,0 +1,94 @@
+"""Єдина консольна точка входу: команда `rag`.
+
+Кожна стадія конвеєра запускається окремо, коли потрібно:
+
+  rag ingest select      # відібрати заголовки за категоріями Simple Wikipedia (мережа, повільно)
+  rag ingest download    # завантажити тексти відібраних статей з Hugging Face
+  rag ingest clean       # очистити тексти
+  rag ingest chunk       # розбити на чанки
+  rag ingest all         # download + clean + chunk (за наявного відбору)
+  rag status             # показати, які артефакти стадій уже існують
+
+Те саме без встановлення пакета: `python -m rag.ingest.clean`, `python -m rag.ingest chunk`.
+Нові стадії (embeddings, retrieval, ask, eval) підключаються додаванням запису в STAGES.
+"""
+import argparse
+import importlib
+import sys
+import time
+
+from rag.config import ROOT, load_config, path_of
+
+# група -> {стадія: "модуль:функція"}; усі стадії мають сигнатуру run(cfg)
+STAGES = {
+    "ingest": {
+        "select": "rag.ingest.select_subset:run",
+        "download": "rag.ingest.download:run",
+        "clean": "rag.ingest.clean:run",
+        "chunk": "rag.ingest.chunk:run",
+    },
+}
+ALL = {"ingest": ["download", "clean", "chunk"]}
+
+
+def _utf8_stdout() -> None:
+    """Українські повідомлення не мають падати в консолі/перенаправленні з cp1252."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
+
+def run_stage(group: str, stage: str, cfg: dict) -> None:
+    mod, func = STAGES[group][stage].split(":")
+    t = time.time()
+    print(f"> {group} {stage}", flush=True)
+    getattr(importlib.import_module(mod), func)(cfg)
+    print(f"ok {group} {stage} ({time.time() - t:.1f} с)", flush=True)
+
+
+def stage_main(group: str, stage: str, argv=None) -> None:
+    """Для запуску окремого модуля: python -m rag.ingest.clean [--config файл]."""
+    p = argparse.ArgumentParser(prog=f"python -m rag.{group}.{stage}")
+    p.add_argument("--config", help="шлях до YAML-конфігурації (типово config/config.yaml)")
+    args = p.parse_args(argv)
+    _utf8_stdout()
+    run_stage(group, stage, load_config(args.config))
+
+
+def status(cfg: dict) -> None:
+    items = [("selection", "відбір"), ("raw", "завантажено"), ("clean", "очищено"), ("chunks", "чанки")]
+    for key, label in items:
+        p = path_of(cfg, key)
+        if p.exists():
+            n = sum(1 for _ in p.open(encoding="utf-8"))
+            print(f"  [+] {label:12s} {p.relative_to(ROOT)}  ({p.stat().st_size / 1024:.0f} КБ, {n} рядків)")
+        else:
+            print(f"  [ ] {label:12s} {p.relative_to(ROOT)}  — ще не створено")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="rag", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--config", help="шлях до YAML-конфігурації (типово config/config.yaml)")
+    sub = p.add_subparsers(dest="group", required=True, metavar="група")
+    ing = sub.add_parser("ingest", help="отримання, очищення та чанкування корпусу (Лаб. 2)")
+    ing.add_argument("stage", choices=[*STAGES["ingest"], "all"])
+    sub.add_parser("status", help="показати наявні артефакти стадій")
+    return p
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    _utf8_stdout()
+    cfg = load_config(args.config)
+    if args.group == "status":
+        status(cfg)
+        return 0
+    stages = ALL[args.group] if args.stage == "all" else [args.stage]
+    for st in stages:
+        run_stage(args.group, st, cfg)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

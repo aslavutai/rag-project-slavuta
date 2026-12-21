@@ -1,7 +1,7 @@
 """Швидкий огляд кандидатів на корпус для RAG (Лабораторна 1).
 
 Стрімить лише N перших записів кожного набору — нічого великого не качає.
-Запуск: python corpus_preview.py [N]
+Разова допоміжна робота. Запуск: python scripts/corpus_preview.py [N]
 """
 import statistics
 import sys

@@ -1,21 +1,43 @@
-# Параметри проєкту (зафіксовано в Лабораторній 1; значення чанкування та пошуку
-# уточнюються в Лабораторних 2–4).
+# Єдине джерело параметрів проєкту. Усі стадії конвеєра читають цей файл
+# (або інший, переданий через `rag --config шлях.yaml ...`).
 project:
   name: rag-project-slavuta
   scenario: science-concepts-explainer
-  language: en            # мова запитів і корпусу
+  language: en                 # мова запитів і корпусу
+
+# Шляхи відносно кореня репозиторію. Вихід кожної стадії — вхід наступної.
+paths:
+  selection: data/selection/science_titles.txt   # відібрані заголовки (комітиться)
+  raw: data/raw/science_raw.jsonl                # завантажені тексти (генерується)
+  clean: data/clean/science_clean.jsonl          # після очищення (генерується)
+  chunks: data/chunks/chunks.jsonl               # чанки (комітиться, малий)
+  artifacts_lab2: reports/lab-2/artifacts        # статистика та вибірки стадій ingest
 
 corpus:
   hf_dataset: wikimedia/wikipedia
   hf_config: 20231101.simple
   license: "CC BY-SA 3.0 / GFDL"
-  topic: natural-sciences  # відбір за категоріями: Physics, Chemistry, Astronomy, Biology, Geology, Earth sciences
+  topic: natural-sciences
   target_documents: [500, 10000]
-  min_chars: 100
+  roots: [Physics, Chemistry, Astronomy, Biology, Geology, Earth sciences]
+  # підкатегорії, що майже напевно містять не поняття, а особи/події/об'єкти/службові сторінки
+  noise_subcategory_pattern: >-
+    earthquake|disaster|station|asteroid|minor planet|people|scientist|physicist|chemist|
+    biologist|astronomer|geologist|stub|by country|by year|nobel|awards|organi[sz]ations|
+    universities|journals|books|films|geography|templates|wikipedia|lists? of|museums|
+    companies|history of
+  # заголовки, що явно не є поняттями: починаються з цифри/дужки/лапки, списки, дати
+  bad_title_pattern: '^[\d("''\-]|^List of |^Lists of |\bin \d{4}\b|^\d{4}'
+
+cleaning:
+  min_chars: 100               # мінімальна довжина документа після очищення
+  tail_headings: [references, related pages, other websites, sources, bibliography, further reading, external links]
+  review_sample_size: 10       # скільки документів для ручного огляду
+  review_seed: 42
 
 chunking:
-  size_words: 300          # у межах 200–500
-  overlap_ratio: 0.15      # у межах 10–20%
+  size_words: 300              # у межах 200–500
+  overlap_ratio: 0.15          # у межах 10–20%
 
 embeddings:
   model: BAAI/bge-small-en-v1.5
