@@ -1,0 +1,20 @@
+{"id": "q01", "query": "Why do ocean levels rise and fall every day?", "relevant_chunk_ids": ["56178-000"], "title": "Tide"}
+{"id": "q02", "query": "What is the difference between a mineral and a rock?", "relevant_chunk_ids": ["4668-001"], "title": "Mineral"}
+{"id": "q03", "query": "Which layer absorbs most of the sun's ultraviolet radiation, and what damaged it?", "relevant_chunk_ids": ["164244-000"], "title": "Ozone layer"}
+{"id": "q04", "query": "What are intrusive rocks and how do they form?", "relevant_chunk_ids": ["13500-000"], "title": "Igneous rock"}
+{"id": "q05", "query": "Why can nothing travel faster than light?", "relevant_chunk_ids": ["4322-002"], "title": "Speed of light"}
+{"id": "q06", "query": "What does Fourier's law say about heat transfer through a material?", "relevant_chunk_ids": ["54964-001"], "title": "Heat conduction"}
+{"id": "q07", "query": "How do hydrogen bonds keep the two strands of DNA together?", "relevant_chunk_ids": ["72680-001"], "title": "Hydrogen bond"}
+{"id": "q08", "query": "What happens to an oceanic plate when it meets a continental plate?", "relevant_chunk_ids": ["60789-002"], "title": "Plate tectonics"}
+{"id": "q09", "query": "Why does the temperature fall with height in the mesosphere?", "relevant_chunk_ids": ["4464-002"], "title": "Atmosphere of Earth"}
+{"id": "q10", "query": "How is a neutron star formed?", "relevant_chunk_ids": ["26182-000"], "title": "Neutron star"}
+{"id": "q11", "query": "How does the Sun produce energy by fusing hydrogen?", "relevant_chunk_ids": ["28699-000"], "title": "Nuclear fusion"}
+{"id": "q12", "query": "What does entropy measure?", "relevant_chunk_ids": ["41462-000"], "title": "Entropy"}
+{"id": "q13", "query": "What is the difference between covalent and ionic bonds?", "relevant_chunk_ids": ["42963-000"], "title": "Chemical bond"}
+{"id": "q14", "query": "How is momentum calculated?", "relevant_chunk_ids": ["15743-000"], "title": "Momentum"}
+{"id": "q15", "query": "How many electrons can each electron sub-shell hold?", "relevant_chunk_ids": ["59420-001"], "title": "Electron shell"}
+{"id": "q16", "query": "Which two belts have most of the world's earthquakes?", "relevant_chunk_ids": ["2081-001"], "title": "Earthquake"}
+{"id": "q17", "query": "How does the water cycle begin?", "relevant_chunk_ids": ["4056-000"], "title": "Water cycle"}
+{"id": "q18", "query": "How can one kind of rock change into another kind?", "relevant_chunk_ids": ["294909-000"], "title": "Rock cycle"}
+{"id": "q19", "query": "What is gravity erosion and what are examples of it?", "relevant_chunk_ids": ["277882-002"], "title": "Erosion"}
+{"id": "q20", "query": "How does the periodic table divide elements into metals, metalloids and nonmetals?", "relevant_chunk_ids": ["637-001"], "title": "Periodic table"}

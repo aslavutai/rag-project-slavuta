@@ -1,0 +1,102 @@
+{
+ "what is an atom?": [
+  {
+   "chunk_id": "47-000",
+   "title": "Atom",
+   "score": 0.8336649537086487,
+   "snippet": "An atom is the basic unit of matter. All normal matter – everything that has mass – is made of atoms. This inc"
+  },
+  {
+   "chunk_id": "4006-001",
+   "title": "Electron",
+   "score": 0.7814770936965942,
+   "snippet": "atom is to imagine that they orbit at fixed distances from the nucleus. This way, electrons in an atom exist i"
+  },
+  {
+   "chunk_id": "8407-000",
+   "title": "Atomic number",
+   "score": 0.7772121429443359,
+   "snippet": "The atomic number (symbol: Z) of an atom is the number of protons in the nucleus of the atom. The atomic numbe"
+  }
+ ],
+ "why is the sky blue?": [
+  {
+   "chunk_id": "2004-000",
+   "title": "Sky",
+   "score": 0.8332405090332031,
+   "snippet": "The sky is the appearance of the atmosphere around the surface of the planet from our point of view. We see ma"
+  },
+  {
+   "chunk_id": "862155-000",
+   "title": "Night sky",
+   "score": 0.6919822692871094,
+   "snippet": "Night sky is the sky in the nighttime or in the late twilight. Often, in that time some astronomical objects a"
+  },
+  {
+   "chunk_id": "704788-004",
+   "title": "Extraterrestrial sky",
+   "score": 0.6753720641136169,
+   "snippet": "on the Moon. Eclipses occur for observers on both Earth and the Moon whenever the two bodies and the Sun align"
+  }
+ ],
+ "what is a volcano?": [
+  {
+   "chunk_id": "252622-000",
+   "title": "Hotspot (geology)",
+   "score": 0.7077576518058777,
+   "snippet": "In geology, a hotspot or hot spot is a portion of the Earth's surface which is volcanic. This may be caused by"
+  },
+  {
+   "chunk_id": "445665-000",
+   "title": "Cryovolcano",
+   "score": 0.6929988861083984,
+   "snippet": "A cryovolcano (also called an \"ice volcano\") is a type of volcano. It erupts volatiles such as water, ammonia,"
+  },
+  {
+   "chunk_id": "975985-000",
+   "title": "Island arc",
+   "score": 0.6879724264144897,
+   "snippet": "Island arcs are those well-known series of islands with volcanoes (such as the Ring of Fire). They are usually"
+  }
+ ],
+ "how do plants make food from sunlight?": [
+  {
+   "chunk_id": "425-003",
+   "title": "Life",
+   "score": 0.6868231296539307,
+   "snippet": "of lipids are hormones, which send messages from one cell to another. Proteins, long chains of amino acids, ha"
+  },
+  {
+   "chunk_id": "639-001",
+   "title": "Planet",
+   "score": 0.6845898628234863,
+   "snippet": "contrast, the planets are mostly made up of larger atoms and molecules which could not have come from the Sun."
+  },
+  {
+   "chunk_id": "38118-002",
+   "title": "Pollination",
+   "score": 0.667828381061554,
+   "snippet": "plant ovary. One of these is a normal fertilisation, which produces the embryo. The other is a unique kind of "
+  }
+ ],
+ "what causes tides?": [
+  {
+   "chunk_id": "56179-000",
+   "title": "Tidal force",
+   "score": 0.8646618723869324,
+   "snippet": "Tidal force is caused by gravity and makes tides happen. This is because the gravitational field changes acros"
+  },
+  {
+   "chunk_id": "56178-000",
+   "title": "Tide",
+   "score": 0.8296865820884705,
+   "snippet": "A tide is the periodic rising and falling of Earth's ocean surface caused mainly by the gravitational pull of "
+  },
+  {
+   "chunk_id": "56178-001",
+   "title": "Tide",
+   "score": 0.7344771027565002,
+   "snippet": "the above-mentioned, about 12 hours and 25 minutes. This is analogous to the minute hand on a watch crossing t"
+  }
+ ]
+}

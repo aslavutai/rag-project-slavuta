@@ -12,6 +12,8 @@ paths:
   clean: data/clean/science_clean.jsonl          # після очищення (генерується)
   chunks: data/chunks/chunks.jsonl               # чанки (комітиться, малий)
   artifacts_lab2: reports/lab-2/artifacts        # статистика та вибірки стадій ingest
+  artifacts_lab3: reports/lab-3/artifacts        # статистика індексу та результати експериментів
+  eval_set: tests/eval-set.jsonl                 # оцінювальний набір (запит -> релевантний чанк)
 
 corpus:
   hf_dataset: wikimedia/wikipedia
@@ -43,10 +45,20 @@ embeddings:
   model: BAAI/bge-small-en-v1.5
   dimension: 384
   device: cpu
+  batch_size: 32
+  normalize: true              # L2-нормалізація векторів (для косинусної подібності)
+  query_prefix: "Represent this sentence for searching relevant passages: "   # інструкція bge для запитів (Лаб. 3: MRR 0,685 -> 0,750)
+  doc_prefix: ""               # префікс для чанків (bge: не потрібен)
 
 vector_store:
   kind: chroma
-  path: data/chroma
+  path: data/chroma            # локальний persistent-режим (не комітиться)
+  collection: science_chunks
+  hnsw:                        # параметри ANN-індексу HNSW
+    space: cosine              # cosine | l2 | ip
+    max_neighbors: 16
+    ef_construction: 100
+    ef_search: 10
 
 retrieval:
   top_k: 5

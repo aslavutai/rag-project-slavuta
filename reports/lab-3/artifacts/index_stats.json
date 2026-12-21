@@ -1,0 +1,31 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "vector_store": "chroma",
+  "collection": "science_chunks",
+  "vectors": 2383,
+  "dimension": 384,
+  "normalized": true,
+  "hnsw": {
+    "space": "cosine",
+    "max_neighbors": 16,
+    "ef_construction": 100,
+    "ef_search": 10
+  },
+  "query_prefix": "",
+  "disk_bytes": 28879332,
+  "disk_mb": 27.54,
+  "raw_vectors_mb": 3.49,
+  "encode_seconds": 212.9,
+  "index_seconds": 4.1,
+  "metadata_fields": [
+    "doc_id",
+    "title",
+    "url",
+    "chunk_index",
+    "n_chunks",
+    "n_words",
+    "char_start",
+    "char_end",
+    "chunk_id"
+  ]
+}

@@ -7,6 +7,9 @@
   rag ingest clean       # очистити тексти
   rag ingest chunk       # розбити на чанки
   rag ingest all         # download + clean + chunk (за наявного відбору)
+  rag index              # ембединги чанків -> векторний індекс Chroma (Лаб. 3)
+  rag search "запит"     # top-k найближчих чанків для запиту (Лаб. 3)
+  rag eval               # Recall@5/@10 на tests/eval-set.jsonl та експерименти з параметрами (Лаб. 3)
   rag status             # показати, які артефакти стадій уже існують
 
 Те саме без встановлення пакета: `python -m rag.ingest.clean`, `python -m rag.ingest chunk`.
@@ -27,6 +30,8 @@ STAGES = {
         "clean": "rag.ingest.clean:run",
         "chunk": "rag.ingest.chunk:run",
     },
+    "index": {"index": "rag.embeddings.index:run"},
+    "eval": {"eval": "rag.evaluation.recall:run"},
 }
 ALL = {"ingest": ["download", "clean", "chunk"]}
 
@@ -64,6 +69,9 @@ def status(cfg: dict) -> None:
             print(f"  [+] {label:12s} {p.relative_to(ROOT)}  ({p.stat().st_size / 1024:.0f} КБ, {n} рядків)")
         else:
             print(f"  [ ] {label:12s} {p.relative_to(ROOT)}  — ще не створено")
+    from rag.embeddings.store import chroma_path
+    ch = chroma_path(cfg)
+    print(f"  [{'+' if (ch / 'chroma.sqlite3').exists() else ' '}] {'індекс':12s} {ch}" + ("" if (ch / "chroma.sqlite3").exists() else "  — ще не створено"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -73,6 +81,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="group", required=True, metavar="група")
     ing = sub.add_parser("ingest", help="отримання, очищення та чанкування корпусу (Лаб. 2)")
     ing.add_argument("stage", choices=[*STAGES["ingest"], "all"])
+    sub.add_parser("index", help="побудувати векторний індекс над чанками (Лаб. 3)")
+    se = sub.add_parser("search", help="знайти top-k чанків за запитом (Лаб. 3)")
+    se.add_argument("query")
+    se.add_argument("-k", type=int, help="скільки результатів (типово retrieval.top_k)")
+    sub.add_parser("eval", help="виміряти Recall@5/@10 і порівняти параметри пошуку (Лаб. 3)")
     sub.add_parser("status", help="показати наявні артефакти стадій")
     return p
 
@@ -83,6 +96,13 @@ def main(argv=None) -> int:
     cfg = load_config(args.config)
     if args.group == "status":
         status(cfg)
+        return 0
+    if args.group == "search":
+        from rag.retrieval import dense
+        dense.run(cfg, args.query, args.k)
+        return 0
+    if args.group in ("index", "eval"):
+        run_stage(args.group, args.group, cfg)
         return 0
     stages = ALL[args.group] if args.stage == "all" else [args.stage]
     for st in stages:
