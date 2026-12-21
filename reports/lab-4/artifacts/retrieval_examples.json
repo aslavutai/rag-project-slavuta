@@ -1,0 +1,218 @@
+[
+  {
+    "query": "Why do ocean levels rise and fall every day?",
+    "dense": [
+      {
+        "chunk_id": "7368-006",
+        "title": "Global warming",
+        "score": 0.7236
+      },
+      {
+        "chunk_id": "861086-000",
+        "title": "Upwelling",
+        "score": 0.7052
+      },
+      {
+        "chunk_id": "56361-000",
+        "title": "Ocean surface wave",
+        "score": 0.7006
+      }
+    ],
+    "bm25": [
+      {
+        "chunk_id": "216252-000",
+        "title": "Beringia",
+        "score": 14.6175
+      },
+      {
+        "chunk_id": "289707-000",
+        "title": "Celestial sphere",
+        "score": 13.6411
+      },
+      {
+        "chunk_id": "216252-001",
+        "title": "Beringia",
+        "score": 12.8932
+      }
+    ],
+    "hybrid": [
+      {
+        "chunk_id": "861086-000",
+        "title": "Upwelling",
+        "score": 0.0313
+      },
+      {
+        "chunk_id": "7368-006",
+        "title": "Global warming",
+        "score": 0.0311
+      },
+      {
+        "chunk_id": "365412-001",
+        "title": "Rodinia",
+        "score": 0.0289
+      }
+    ]
+  },
+  {
+    "query": "What is the difference between covalent and ionic bonds?",
+    "dense": [
+      {
+        "chunk_id": "6039-000",
+        "title": "Ionic compound",
+        "score": 0.7966
+      },
+      {
+        "chunk_id": "324835-001",
+        "title": "Polar bond",
+        "score": 0.7937
+      },
+      {
+        "chunk_id": "38073-000",
+        "title": "Covalent bond",
+        "score": 0.7915
+      }
+    ],
+    "bm25": [
+      {
+        "chunk_id": "38077-000",
+        "title": "Ionic bond",
+        "score": 22.6946
+      },
+      {
+        "chunk_id": "42963-000",
+        "title": "Chemical bond",
+        "score": 21.6047
+      },
+      {
+        "chunk_id": "38073-001",
+        "title": "Covalent bond",
+        "score": 21.1185
+      }
+    ],
+    "hybrid": [
+      {
+        "chunk_id": "38077-000",
+        "title": "Ionic bond",
+        "score": 0.032
+      },
+      {
+        "chunk_id": "6039-000",
+        "title": "Ionic compound",
+        "score": 0.0318
+      },
+      {
+        "chunk_id": "42963-000",
+        "title": "Chemical bond",
+        "score": 0.0313
+      }
+    ]
+  },
+  {
+    "query": "How is momentum calculated?",
+    "dense": [
+      {
+        "chunk_id": "15743-000",
+        "title": "Momentum",
+        "score": 0.7852
+      },
+      {
+        "chunk_id": "15743-002",
+        "title": "Momentum",
+        "score": 0.7831
+      },
+      {
+        "chunk_id": "15743-001",
+        "title": "Momentum",
+        "score": 0.7503
+      }
+    ],
+    "bm25": [
+      {
+        "chunk_id": "260604-000",
+        "title": "Elastic collision",
+        "score": 10.3813
+      },
+      {
+        "chunk_id": "15743-001",
+        "title": "Momentum",
+        "score": 8.4015
+      },
+      {
+        "chunk_id": "15743-000",
+        "title": "Momentum",
+        "score": 8.1902
+      }
+    ],
+    "hybrid": [
+      {
+        "chunk_id": "15743-000",
+        "title": "Momentum",
+        "score": 0.0323
+      },
+      {
+        "chunk_id": "15743-001",
+        "title": "Momentum",
+        "score": 0.032
+      },
+      {
+        "chunk_id": "15743-002",
+        "title": "Momentum",
+        "score": 0.0318
+      }
+    ]
+  },
+  {
+    "query": "What happens to an oceanic plate when it meets a continental plate?",
+    "dense": [
+      {
+        "chunk_id": "20961-001",
+        "title": "Land",
+        "score": 0.8035
+      },
+      {
+        "chunk_id": "60789-001",
+        "title": "Plate tectonics",
+        "score": 0.8027
+      },
+      {
+        "chunk_id": "60789-000",
+        "title": "Plate tectonics",
+        "score": 0.7652
+      }
+    ],
+    "bm25": [
+      {
+        "chunk_id": "60789-000",
+        "title": "Plate tectonics",
+        "score": 28.4717
+      },
+      {
+        "chunk_id": "60789-001",
+        "title": "Plate tectonics",
+        "score": 27.731
+      },
+      {
+        "chunk_id": "60789-002",
+        "title": "Plate tectonics",
+        "score": 25.5856
+      }
+    ],
+    "hybrid": [
+      {
+        "chunk_id": "60789-000",
+        "title": "Plate tectonics",
+        "score": 0.0323
+      },
+      {
+        "chunk_id": "60789-001",
+        "title": "Plate tectonics",
+        "score": 0.0323
+      },
+      {
+        "chunk_id": "60789-002",
+        "title": "Plate tectonics",
+        "score": 0.0313
+      }
+    ]
+  }
+]

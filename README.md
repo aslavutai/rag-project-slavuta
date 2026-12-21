@@ -14,7 +14,7 @@ RAG-система (Retrieval-Augmented Generation) — **помічник з п
 | 1. Проєктування | сценарій, корпус, стек, архітектура | `lab-1` | [reports/lab-1/](reports/lab-1/) |
 | 2. Збір даних | відбір, завантаження, очищення, чанкування, data card | `lab-2` | [reports/lab-2/](reports/lab-2/), `src/rag/ingest/` |
 | 3. Ембединги | векторний індекс, пошук, Recall@k | `lab-3` | [reports/lab-3/](reports/lab-3/), `src/rag/embeddings/`, `src/rag/retrieval/dense.py`, `src/rag/evaluation/` |
-| 4. Пошук і генерація | dense + BM25 + RRF, Ollama, цитати | — | `src/rag/retrieval/`, `src/rag/generation/` (заплановано) |
+| 4. Пошук і генерація | dense + BM25 + RRF, Ollama, цитати, контракт виходу | `lab-4` | [reports/lab-4/](reports/lab-4/), `src/rag/retrieval/`, `src/rag/generation/` |
 | 5. Тестування | gold-set, поведінкові й метаморфні тести | — | `src/rag/evaluation/`, `tests/` (заплановано) |
 
 ## Архітектура
@@ -81,8 +81,26 @@ rag eval                           # Recall@5/@10 і MRR на tests/eval-set.jso
 не зберігається в git; його каталог — `vector_store.path`, а для шляхів із не-ASCII символами (Windows) —
 `~/.rag-project/chroma` (або змінна `RAG_CHROMA_PATH`).
 
+### Пошук і генерація (Лаб. 4)
+
+Додатково потрібні `rank_bm25` та `ollama`, а також запущена [Ollama](https://ollama.com/) із моделлю `llama3.2:3b`
+(`ollama pull llama3.2:3b`).
+
+```powershell
+rag search "who invented the telephone" --retriever bm25     # dense (типово) | bm25 | hybrid
+rag search "why do we have tides?" --retriever hybrid -k 5   # dense + BM25, злиття RRF (k = 60)
+rag ask "Why can nothing travel faster than light?"          # пошук -> Ollama -> відповідь із цитатами
+rag ask "How is a neutron star formed?" --json out.json      # додатково записати структурований результат
+rag ask "How does photosynthesis work?" --retriever none  # чиста модель без пошуку (для порівняння з RAG)
+rag compare                                                  # Recall@5/@10 і MRR для dense / bm25 / hybrid
+```
+
+Модель, кількість чанків у промпті, температура та вікно контексту — розділ `generation` у `config/config.yaml`;
+`k` для RRF і розмір пулу кандидатів — розділ `retrieval`. Відповідь має посилатися на джерела як `[n]`; контракт
+(`generation/contract.py`) перевіряє, що номери існують, робить одну повторну спробу, інакше повертає «невпевнено».
+
 Допоміжні разові інструменти — у [scripts/](scripts/) (`corpus_preview.py`, `estimate_science_subset.py`,
-`make_data_card.py`, `make_search_examples.py`, `build_report_lab2.py`, `build_report_lab3.py`). Тести: `pytest`.
+`make_data_card.py`, `make_search_examples.py`, `make_lab4_examples.py`, `build_report_lab2.py`, `build_report_lab3.py`, `build_report_lab4.py`). Тести: `pytest`.
 
 ## Структура репозиторію
 
@@ -93,9 +111,9 @@ src/rag/
   cli.py, config.py    команда `rag`, завантаження конфігурації
   ingest/              select → download → clean → chunk                       (Лаб. 2)
   embeddings/          кодування чанків, індекс Chroma (`rag index`)           (Лаб. 3)
-  retrieval/           dense.py — векторний пошук (`rag search`); BM25, RRF   (Лаб. 3–4)
-  generation/          промпт, виклик LLM, перевірка цитат                     (Лаб. 4)
-  evaluation/          recall.py — Recall@k, MRR (`rag eval`); gold-set        (Лаб. 3, 5)
+  retrieval/           dense.py, sparse.py (BM25), hybrid.py (RRF) — `rag search` (Лаб. 3–4)
+  generation/          промпт, виклик Ollama, контракт виходу, `rag ask`       (Лаб. 4)
+  evaluation/          recall.py (`rag eval`), retrievers.py (`rag compare`)   (Лаб. 3–4)
 scripts/               разові інструменти (огляд корпусу, генерація data card)
 tests/                 автотести (pytest) та оцінювальний набір eval-set.jsonl
 reports/lab-N/         те, що здається: звіт, data card; artifacts/ — статистика стадій

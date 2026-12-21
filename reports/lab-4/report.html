@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Звіт з лабораторної роботи №4</title>
+<style>
+  @page { size: A4; margin: 20mm 15mm 20mm 30mm;
+          @bottom-right { content: counter(page); font: 14pt "Times New Roman", serif; } }
+  @page :first { @bottom-right { content: none; } }
+  html { font: 14pt/1.5 "Times New Roman", Times, serif; }
+  body { margin: 0; text-align: justify; }
+  p { margin: 0; text-indent: 1.25cm; }
+  h1 { font-size: 14pt; text-transform: uppercase; text-align: center; margin: 0 0 12pt; page-break-before: always; }
+  h1.first { page-break-before: auto; }
+  h2 { font-size: 14pt; margin: 12pt 0 6pt; text-align: left; }
+  ul, ol { margin: 0 0 0 0; padding-left: 1.25cm; }
+  li { text-align: justify; }
+  code, pre { font-family: "Courier New", Consolas, monospace; font-size: 11pt; }
+  pre { line-height: 1.2; margin: 6pt 0; white-space: pre-wrap; text-align: left; border: 0.5pt solid #888; padding: 6pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 12pt; line-height: 1.25; }
+  th, td { border: 0.7pt solid #000; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .title { text-align: center; }
+  .title p { text-indent: 0; }
+  .fig { text-align: center; page-break-inside: avoid; margin: 8pt 0; }
+  .fig img { width: 100%; }
+  .cap { text-align: center; text-indent: 0; font-size: 13pt; }
+  .toc p { text-indent: 0; }
+</style>
+<style>h2.pb { page-break-before: always; } table, .cap { page-break-inside: avoid; } .cap { page-break-after: avoid; } .ans { border:1px solid #ccc; padding:2mm 4mm; margin:3mm 0; page-break-inside:avoid; } .ans p { margin:1mm 0; text-indent:0; }</style>
+</head>
+<body>
+
+<div class="title" style="min-height:245mm; display:flex; flex-direction:column;">
+  <p>МІНІСТЕРСТВО ОСВІТИ І НАУКИ УКРАЇНИ</p>
+  <p>ХАРКІВСЬКИЙ НАЦІОНАЛЬНИЙ УНІВЕРСИТЕТ РАДІОЕЛЕКТРОНІКИ</p>
+  <p>Кафедра програмної інженерії</p>
+  <p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>
+  <p><b>ЗВІТ</b></p>
+  <p>з лабораторної роботи № 4</p>
+  <p>з дисципліни «Технології розробки гібридних систем штучного інтелекту»</p>
+  <p>на тему: «Розроблення RAG-системи. Алгоритми пошуку»</p>
+  <p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>
+  <p style="text-align:left; margin-left:9.5cm;">Виконав:</p>
+  <p style="text-align:left; margin-left:9.5cm;">ст. гр. ІПЗзм-26-1</p>
+  <p style="text-align:left; margin-left:9.5cm;">Славута Антон</p>
+  <p>&nbsp;</p>
+  <p style="text-align:left; margin-left:9.5cm;">Перевірив:</p>
+  <p style="text-align:left; margin-left:9.5cm;">Дашенков Д.С.</p>
+  <p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>
+  <p style="margin-top:auto;">Харків 2026</p>
+</div>
+
+<h1>1 Мета та постановка завдання</h1>
+<p>Метою роботи є реалізація повного циклу «пошук → генерація» у RAG-системі з безкоштовною локальною моделлю. Завдання: (1) щільний пошук top-K; (2) розріджений пошук BM25 і порівняння з щільним на 3–5 прикладах; (3) гібридний пошук через RRF (k = 60); (4) генерація з 3–5 чанками, цитуванням за номерами та відмовою за браку контексту; (5) контракт виходу моделі з перевіркою цитат; (6) єдиний CLI-скрипт, що виводить структуровану відповідь у консоль або JSON.</p>
+
+<h1>2 Стислі теоретичні відомості</h1>
+<p><b>BM25</b> (Best Matching 25) оцінює чанк за частотою слів запиту в ньому та їхньою рідкісністю в корпусі (обернена частота документів, IDF), зменшуючи вплив довжини чанка. Метод добре знаходить точні терміни, але не розуміє синонімів. <b>Щільний пошук</b> порівнює вектори запиту й чанків і краще працює з перефразованими запитами.</p>
+<p><b>RRF</b> (Reciprocal Rank Fusion) [4] об'єднує списки результатів за позиціями: score(d) = Σ 1/(k + rank<sub>i</sub>(d)), k = 60. Оцінки не використовуються, бо косинусна близькість і оцінка BM25 мають різні шкали. <b>Контракт виходу</b> — це визначений формат відповіді моделі та її перевірка детермінованим кодом: текст із посиланнями [n], перевірка, що n належать до наданих джерел, і задана поведінка за порушення.</p>
+
+<h1>3 Хід виконання роботи</h1>
+
+<h2>3.1 Реалізовані компоненти</h2>
+<p class="cap">Таблиця 1 — Компоненти системи</p>
+<table>
+  <tr><th>Компонент</th><th>Файл</th><th>Призначення</th></tr>
+  <tr><td>Щільний пошук</td><td><code>retrieval/dense.py</code></td><td>top-K за косинусною близькістю (індекс Chroma з Лаб. 3)</td></tr>
+  <tr><td>BM25</td><td><code>retrieval/sparse.py</code></td><td><code>rank_bm25</code>; токени в нижньому регістрі без стоп-слів; індекс у пам'яті з <code>chunks.jsonl</code></td></tr>
+  <tr><td>Гібридний пошук</td><td><code>retrieval/hybrid.py</code></td><td>RRF, k = 60, по 50 кандидатів від кожного ретривера</td></tr>
+  <tr><td>Промпт</td><td><code>generation/prompt.py</code></td><td>4 пронумеровані чанки, правила цитування та дослівної відмови</td></tr>
+  <tr><td>Модель</td><td><code>generation/ollama_client.py</code></td><td>Ollama, <code>llama3.2:3b</code>, температура 0, вікно контексту 8192 токени</td></tr>
+  <tr><td>Контракт</td><td><code>generation/contract.py</code>, <code>ask.py</code></td><td>парсинг [n], перевірка належності до чанків, одна повторна спроба, інакше «невпевнено»</td></tr>
+  <tr><td>CLI</td><td><code>cli.py</code></td><td><code>rag search --retriever</code>, <code>rag ask [--json]</code>, <code>rag compare</code></td></tr>
+</table>
+<p>Контракт працює так: відповідь коректна, якщо це дослівна відмова або текст із хоча б одним посиланням [n], де кожне n у межах 1…4. Інакше моделі надсилається уточнення з переліком порушень; після другої невдачі повертається статус «невпевнено» без цитат. Чотири чанки взято, бо методичка вимагає 3–5; вікно контексту збільшено до 8192, бо типові 4096 токенів обрізали б промпт.</p>
+
+<h2>3.2 Порівняння ретриверів</h2>
+<p>Три ретривери виміряно на оцінювальному наборі з Лаб. 3 (20 запитів, ті самі метрики). Результати — у таблиці 2, приклади видачі на чотирьох запитах — у таблиці 3.</p>
+<p class="cap">Таблиця 2 — Якість пошуку на оцінювальному наборі (20 запитів)</p>
+<table>
+  <tr><th>Ретривер</th><th>Recall@5</th><th>Recall@10</th><th>MRR</th></tr>
+  <tr><td>Щільний (dense)</td><td>85%</td><td>95%</td><td>0,750</td></tr>
+  <tr><td>BM25</td><td>90%</td><td>90%</td><td>0,743</td></tr>
+  <tr><td>Гібридний (RRF)</td><td>95%</td><td>95%</td><td>0,793</td></tr>
+</table>
+<p>Гібридний пошук дав найкращі Recall@5 (95% проти 85% у щільного й 90% у BM25) та MRR (0,793 проти 0,750 і 0,743). BM25 випередив щільний пошук на запитах q04, q08, q13, q20 (точні терміни: <i>Ionic bond</i>, <i>Plate tectonics</i>), щільний — на q01, q05, q14, q15 (перефразування: «Why do ocean levels rise and fall every day?» — BM25 не знайшов нічого релевантного). Запит q11 про синтез на Сонці не знайшов жоден із трьох.</p>
+<p class="cap">Таблиця 3 — Приклади видачі (top-3, назви статей)</p>
+<table>
+  <tr><th>Запит</th><th>Щільний</th><th>BM25</th><th>Гібридний</th></tr>
+  <tr><td>Why do ocean levels rise and fall every day?</td><td>Global warming; Upwelling; Ocean surface wave</td><td>Beringia; Celestial sphere; Beringia</td><td>Upwelling; Global warming; Rodinia</td></tr>
+  <tr><td>What is the difference between covalent and ionic bonds?</td><td>Ionic compound; Polar bond; Covalent bond</td><td>Ionic bond; Chemical bond; Covalent bond</td><td>Ionic bond; Ionic compound; Chemical bond</td></tr>
+  <tr><td>How is momentum calculated?</td><td>Momentum; Momentum; Momentum</td><td>Elastic collision; Momentum; Momentum</td><td>Momentum; Momentum; Momentum</td></tr>
+  <tr><td>What happens to an oceanic plate when it meets a continental plate?</td><td>Land; Plate tectonics; Plate tectonics</td><td>Plate tectonics; Plate tectonics; Plate tectonics</td><td>Plate tectonics; Plate tectonics; Plate tectonics</td></tr>
+</table>
+
+<h2 class="pb">3.3 Приклади роботи системи</h2>
+<p>Система запущена на 7 запитах (<code>scripts/make_lab4_examples.py</code>, гібридний пошук, 4 чанки). Перші п'ять запитів узято з оцінювального набору, де ретривери відрізняються або відповідь очікувана; останні два — із предметами, яких у корпусі немає, для перевірки відмови. Набір запитів зафіксовано до запуску й не змінювався.</p>
+<div class="ans"><p><b>1. Why can nothing travel faster than light?</b></p><p><i>Знайдені чанки:</i> [1] Speed of light; [2] Speed of light; [3] Luminiferous aether; [4] Speed of light</p><p><i>Статус:</i> відповідь із цитуванням; спроб: 1; 6,7 с</p><p><i>Відповідь:</i> The speed of light is the same for all observers, which means that nothing can go faster than the speed of light. This is a consequence of Albert Einstein&#x27;s work on the theory of special relativity. According to Einstein&#x27;s theory, the speed of light is the universal speed limit, and no object with mass can reach or exceed this speed. [2][4]</p><p><i>Цитовані джерела:</i> [2] Speed of light (<code>4322-002</code>); [4] Speed of light (<code>4322-004</code>)</p></div>
+<div class="ans"><p><b>2. What is the difference between covalent and ionic bonds?</b></p><p><i>Знайдені чанки:</i> [1] Ionic bond; [2] Ionic compound; [3] Chemical bond; [4] Polar bond</p><p><i>Статус:</i> відповідь із цитуванням; спроб: 1; 14,6 с</p><p><i>Відповідь:</i> Covalent bonds are formed when atoms share electrons, whereas ionic bonds are formed when there is a transfer of electrons between atoms, resulting in the formation of oppositely charged ions. [1][2] [1] [2]</p><p><i>Цитовані джерела:</i> [1] Ionic bond (<code>38077-000</code>); [2] Ionic compound (<code>6039-000</code>)</p></div>
+<div class="ans"><p><b>3. Why do ocean levels rise and fall every day?</b></p><p><i>Знайдені чанки:</i> [1] Upwelling; [2] Global warming; [3] Rodinia; [4] Land bridge</p><p><i>Статус:</i> відмова (джерел недостатньо); спроб: 1; 12,1 с</p><p><i>Відповідь:</i> I cannot answer this from the provided sources.</p><p><i>Цитовані джерела:</i> —</p></div>
+<div class="ans"><p><b>4. How is a neutron star formed?</b></p><p><i>Знайдені чанки:</i> [1] Neutron star; [2] Star; [3] Astronomy; [4] Atomic nucleus</p><p><i>Статус:</i> відповідь із цитуванням; спроб: 1; 20,6 с</p><p><i>Відповідь:</i> A neutron star is what is left of a huge star which exploded as a supernova. [1]</p><p><i>Цитовані джерела:</i> [1] Neutron star (<code>26182-000</code>)</p></div>
+<div class="ans"><p><b>5. What does entropy measure?</b></p><p><i>Знайдені чанки:</i> [1] Entropy; [2] Second law of thermodynamics; [3] Second law of thermodynamics; [4] Laws of thermodynamics</p><p><i>Статус:</i> відповідь із цитуванням; спроб: 1; 19,6 с</p><p><i>Відповідь:</i> Entropy is a measure of the number of possible arrangements the atoms in a system can have, or a measure of uncertainty or randomness. It is also a measure of the spread of matter and energy to everywhere they have access. In thermodynamics, entropy is a measure of how organized or disorganized energy is in a system of atoms or molecules. [1]</p><p><i>Цитовані джерела:</i> [1] Entropy (<code>41462-000</code>)</p></div>
+<div class="ans"><p><b>6. How does photosynthesis work in plants?</b></p><p><i>Знайдені чанки:</i> [1] Bioenergetics; [2] Light curve; [3] Chemical potential; [4] Biological pigment</p><p><i>Статус:</i> відповідь із цитуванням; спроб: 1; 20,0 с</p><p><i>Відповідь:</i> Photosynthesis is the process by which plants convert energy from the sun into stored energy in the form of chemical bonds, specifically in the bonds between the phosphates in Adenosine Triphosphate (ATP). This process occurs in the chloroplasts of plant cells, where chlorophyll absorbs light energy and transfers it to other molecules, ultimately producing ATP and releasing oxygen as a byproduct. The energy from the sun is converted into chemical energy through a series of light-dependent and light-independent reactions. The energy is then stored in the ATP, which is used by the plant to perform various life functions. [1]</p><p><i>Цитовані джерела:</i> [1] Bioenergetics (<code>942292-000</code>)</p></div>
+<div class="ans"><p><b>7. Who won the 2018 FIFA World Cup?</b></p><p><i>Знайдені чанки:</i> [1] Africa-Eurasia; [2] Physics; [3] Salar de Uyuni; [4] International Biology Olympiad</p><p><i>Статус:</i> відмова (джерел недостатньо); спроб: 1; 8,0 с</p><p><i>Відповідь:</i> I cannot answer this from the provided sources.</p><p><i>Цитовані джерела:</i> —</p></div>
+
+<h1>4 Результати та їх аналіз</h1>
+<p>Із 7 запитів система дала 5 відповідей із цитуванням і 2 відмови; статусу «невпевнено» не було, повторні спроби не знадобилися.</p>
+<p><b>Сильні сторони.</b> (1) Гібридний пошук надійніший за кожен метод окремо: він підтягує чанк, який один із методів поставив низько. (2) Відповіді короткі, з номерами джерел, які можна перевірити за посиланнями. (3) Запит про чемпіонат світу з футболу чесно відхилено, а контракт гарантує, що цитовані номери існують.</p>
+<p><b>Слабкі сторони.</b></p>
+<ul>
+  <li><b>Вигадані подробиці при формально коректному цитуванні.</b> На запит про фотосинтез у корпусі немає статті <i>Photosynthesis</i>, і очікувалася відмова. Модель відповіла за чанком <i>Bioenergetics</i>, у якому фотосинтез згадано лише одним реченням, і додала хлоропласти, хлорофіл, кисень та світлові реакції, яких у джерелі немає. Контракт це не виявив: він перевіряє існування номера, а не те, що твердження випливає з чанка.</li>
+  <li><b>Відмова через пошук.</b> На запит про припливи система відмовила: стаття про припливи за гібридного пошуку стоїть п'ятою, а моделі передано чотири чанки. Збільшення кількості чанків до п'яти виправило б цей приклад, але ми його не підбирали під результат.</li>
+  <li><b>Формат.</b> Мала модель інколи залишає посилання окремим рядком після відповіді (<i>[1]</i>, <i>[2]</i>); контракт це допускає.</li>
+  <li><b>Швидкість.</b> Відповідь на CPU займає 7–45 с; перший виклик довший через завантаження моделі.</li>
+  <li><b>Обмеження оцінювання.</b> Retrieval виміряно на 20 запитах із одним релевантним чанком; якість генерації оцінено вручну на 7 прикладах, тож це якісні, а не статистичні висновки.</li>
+</ul>
+
+<h1>Висновки</h1>
+<p>Реалізовано щільний пошук, BM25 та гібридний пошук RRF; на оцінювальному наборі гібридний метод найкращий (Recall@5 95%, Recall@10 95%, MRR 0,793). Побудовано генерацію через Ollama (<code>llama3.2:3b</code>) із цитуванням, відмовою та контрактом виходу, який перевіряє існування цитованих джерел і дає одну повторну спробу. Спостережено головне обмеження: контракт не ловить твердження, що виходять за межі джерела; для цього потрібна окрема перевірка відповідності відповіді чанкам (наприклад, друга модель-суддя), що може бути темою наступної роботи.</p>
+
+<h1>Посилання на репозиторій</h1>
+<p>Репозиторій GitHub: <code>https://github.com/aslavutai/rag-project-slavuta</code>, тег <code>lab-4</code>.</p>
+
+<h1>Декларація щодо використання інструментів штучного інтелекту</h1>
+<ol>
+  <li><b>Сервіс і роль.</b> Claude Sonnet 5.5 (claude-sonnet-5-5, Anthropic) у середовищі Claude Code: код пошуку, генерації та контракту, автотести, скрипти й чернетка цього звіту.</li>
+  <li><b>Охоплені фрагменти.</b> Код у <code>src/rag/</code>, <code>scripts/</code>, <code>tests/</code>; розділи звіту; добір запитів для прикладів.</li>
+  <li><b>Перевірка.</b> Ретривери виміряно на оцінювальному наборі; запущено 28 автотестів і 7 живих запитів до моделі; відповіді переглянуто вручну. Коректність відповідей щодо джерел автору слід перевіряти самостійно.</li>
+  <li><b>Спостереження.</b> ШІ швидко збирає конвеєр, але формальна перевірка цитат не гарантує правдивості відповіді.</li>
+</ol>
+
+<h1>Перелік використаних джерел</h1>
+<ol>
+  <li>Ollama — документація. URL: https://ollama.com/</li>
+  <li>Python-бібліотека ollama. URL: https://github.com/ollama/ollama-python</li>
+  <li>Пакет rank_bm25. URL: https://github.com/dorianbrown/rank_bm25</li>
+  <li>Cormack G., Clarke C., Buettcher S. Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods // SIGIR 2009. URL: https://dl.acm.org/doi/10.1145/1571941.1572114</li>
+  <li>Lewis P., Perez E., Piktus A. et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks // NeurIPS 2020.</li>
+</ol>
+
+</body>
+</html>

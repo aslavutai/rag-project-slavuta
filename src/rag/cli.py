@@ -32,6 +32,7 @@ STAGES = {
     },
     "index": {"index": "rag.embeddings.index:run"},
     "eval": {"eval": "rag.evaluation.recall:run"},
+    "compare": {"compare": "rag.evaluation.retrievers:run"},
 }
 ALL = {"ingest": ["download", "clean", "chunk"]}
 
@@ -82,10 +83,19 @@ def build_parser() -> argparse.ArgumentParser:
     ing = sub.add_parser("ingest", help="отримання, очищення та чанкування корпусу (Лаб. 2)")
     ing.add_argument("stage", choices=[*STAGES["ingest"], "all"])
     sub.add_parser("index", help="побудувати векторний індекс над чанками (Лаб. 3)")
-    se = sub.add_parser("search", help="знайти top-k чанків за запитом (Лаб. 3)")
+    se = sub.add_parser("search", help="знайти top-k чанків за запитом (Лаб. 3–4)")
     se.add_argument("query")
+    se.add_argument("--retriever", choices=["dense", "bm25", "hybrid"], default="dense",
+                    help="dense (Лаб. 3, типово), bm25 або hybrid = dense + BM25 через RRF (Лаб. 4)")
     se.add_argument("-k", type=int, help="скільки результатів (типово retrieval.top_k)")
     sub.add_parser("eval", help="виміряти Recall@5/@10 і порівняти параметри пошуку (Лаб. 3)")
+    ak = sub.add_parser("ask", help="відповісти на запитання за знайденими чанками з цитуванням (Лаб. 4)")
+    ak.add_argument("query")
+    ak.add_argument("--retriever", choices=["dense", "bm25", "hybrid", "none"], default="hybrid",
+                    help="none — чиста модель без пошуку й джерел (для порівняння з RAG)")
+    ak.add_argument("-n", type=int, help="скільки чанків передати моделі (типово generation.n_chunks)")
+    ak.add_argument("--json", help="додатково записати структурований результат у цей JSON-файл")
+    sub.add_parser("compare", help="порівняти dense / bm25 / hybrid на оцінювальному наборі (Лаб. 4)")
     sub.add_parser("status", help="показати наявні артефакти стадій")
     return p
 
@@ -98,10 +108,14 @@ def main(argv=None) -> int:
         status(cfg)
         return 0
     if args.group == "search":
-        from rag.retrieval import dense
-        dense.run(cfg, args.query, args.k)
+        from rag import retrieval
+        retrieval.run(cfg, args.query, args.retriever, args.k)
         return 0
-    if args.group in ("index", "eval"):
+    if args.group == "ask":
+        from rag.generation import ask
+        ask.run(cfg, args.query, args.retriever, args.n, args.json)
+        return 0
+    if args.group in ("index", "eval", "compare"):
         run_stage(args.group, args.group, cfg)
         return 0
     stages = ALL[args.group] if args.stage == "all" else [args.stage]

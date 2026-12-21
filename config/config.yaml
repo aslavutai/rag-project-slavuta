@@ -13,6 +13,7 @@ paths:
   chunks: data/chunks/chunks.jsonl               # чанки (комітиться, малий)
   artifacts_lab2: reports/lab-2/artifacts        # статистика та вибірки стадій ingest
   artifacts_lab3: reports/lab-3/artifacts        # статистика індексу та результати експериментів
+  artifacts_lab4: reports/lab-4/artifacts        # порівняння ретриверів, приклади відповідей
   eval_set: tests/eval-set.jsonl                 # оцінювальний набір (запит -> релевантний чанк)
 
 corpus:
@@ -63,8 +64,13 @@ vector_store:
 retrieval:
   top_k: 5
   rrf_k: 60
+  pool: 50        # скільки кандидатів бере кожен ретривер перед злиттям RRF
 
 generation:
   provider: ollama
   model: llama3.2:3b
-  context_chunks: [3, 5]
+  context_chunks: [3, 5]   # методичка: 3-5 чанків у контексті
+  n_chunks: 4              # скільки чанків передається моделі
+  temperature: 0           # детермінована генерація
+  num_ctx: 8192            # вікно контексту Ollama (типові 4096 обрізали б 4 чанки)
+  max_tokens: 300
