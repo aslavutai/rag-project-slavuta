@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<!-- ПРИМІТКА: після кожної лабораторної переконатись, що нові компоненти, технології, терміни
+     й абревіатури додано сюди (масив DATA нижче у <script>). -->
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>RAG-проєкт — mind map архітектури, технологій і термінів</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f7f9; --ink:#1d2330; --muted:#667085; --line:#c5cad3; --panel:#fff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--panel); border-bottom:1px solid #e3e6ec; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 12px 0 0; }
+  header input { padding:6px 10px; border:1px solid #cfd4dd; border-radius:6px; width:240px; font-size:14px; }
+  button { padding:6px 12px; border:1px solid #cfd4dd; background:#fff; border-radius:6px; cursor:pointer; font-size:13px; }
+  button:hover { background:#eef1f6; }
+  .hint { color:var(--muted); font-size:12px; margin-left:auto; }
+  main { display:flex; height:calc(100% - 55px); }
+  #stage { flex:1; overflow:auto; position:relative; }
+  #canvas { position:relative; }
+  svg#links { position:absolute; left:0; top:0; pointer-events:none; }
+  svg#links path { fill:none; stroke:var(--line); stroke-width:1.6; }
+  .node { position:absolute; width:214px; height:34px; display:flex; align-items:center; gap:6px; padding:0 8px 0 10px;
+          background:#fff; border:1px solid #d5d9e1; border-left:5px solid var(--c); border-radius:7px; cursor:pointer;
+          font-size:13px; line-height:1.15; user-select:none; box-shadow:0 1px 2px rgba(20,30,50,.06); }
+  .node:hover { background:#f1f5ff; }
+  .node.sel { outline:2px solid var(--c); background:#eef3ff; }
+  .node.hit { background:#fff6cc; }
+  .node .t { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .node .k { color:var(--muted); font-size:11px; }
+  .node .lab { font-size:10px; background:#eef1f6; color:#445; border-radius:4px; padding:1px 4px; }
+  .node.root { width:214px; font-weight:600; border-left-color:#1d2330; background:#1d2330; color:#fff; }
+  .node.root .k { color:#c9cfdb; }
+  .node.l1 { font-weight:600; background:color-mix(in srgb, var(--c) 10%, #fff); }
+  aside { width:370px; background:var(--panel); border-left:1px solid #e3e6ec; padding:16px 18px; overflow:auto; }
+  aside h2 { margin:0 0 4px; font-size:18px; }
+  aside .crumb { color:var(--muted); font-size:12px; margin-bottom:10px; }
+  aside .abbr { display:inline-block; background:#fff6cc; border:1px solid #ecd987; border-radius:5px; padding:3px 8px; font-size:13px; margin:2px 0 10px; }
+  aside h3 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:14px 0 4px; }
+  aside p { margin:0; font-size:14px; line-height:1.5; }
+  .chip { display:inline-block; margin:2px 4px 2px 0; padding:2px 8px; border-radius:12px; background:#eef1f6; font-size:12px; cursor:pointer; }
+  .chip:hover { background:#dde4f2; }
+  code { background:#eef1f6; padding:1px 4px; border-radius:4px; font-size:12.5px; }
+  #gloss { position:fixed; inset:0; background:rgba(20,25,40,.45); display:none; align-items:center; justify-content:center; z-index:10; }
+  #gloss .box { background:#fff; border-radius:10px; width:min(760px,92vw); max-height:84vh; display:flex; flex-direction:column; }
+  #gloss .head { padding:12px 16px; border-bottom:1px solid #e3e6ec; display:flex; align-items:center; gap:10px; }
+  #gloss .head b { flex:1; }
+  #gloss .list { overflow:auto; padding:6px 16px 16px; }
+  #gloss .row { padding:8px 0; border-bottom:1px solid #eef0f4; cursor:pointer; }
+  #gloss .row:hover { background:#f6f8fc; }
+  #gloss .row b { font-size:14px; }
+  #gloss .row span { color:var(--muted); font-size:13px; }
+  @media (max-width:900px){ main{flex-direction:column} aside{width:100%;height:40%} }
+</style>
+</head>
+<body>
+<header>
+  <h1>RAG-проєкт: mind map</h1>
+  <input id="q" type="search" placeholder="Пошук: термін, абревіатура…">
+  <button id="bExpand">Розгорнути все</button>
+  <button id="bCollapse">Згорнути до гілок</button>
+  <button id="bGloss">Абревіатури (А–Я)</button>
+  <span class="hint">Клік по вузлу: розгорнути/згорнути і показати визначення</span>
+</header>
+<main>
+  <div id="stage"><div id="canvas"><svg id="links"></svg></div></div>
+  <aside id="detail"></aside>
+</main>
+<div id="gloss"><div class="box"><div class="head"><b>Абревіатури та розшифрування</b><button id="gClose">Закрити</button></div><div class="list" id="gList"></div></div></div>
+
+<script>
+/* Поля вузла: n — назва, a — розшифрування абревіатури, d — визначення,
+   w — де в проєкті, l — лабораторна, c — дочірні вузли. */
+const DATA = {
+n:"RAG-проєкт", a:"Retrieval-Augmented Generation",
+d:"Наскрізний навчальний проєкт: система, яка відповідає на запитання за корпусом наукових статей Simple English Wikipedia. Спершу знаходить релевантні фрагменти, потім просить мовну модель відповісти лише на їх основі й послатися на джерела.",
+w:"Репозиторій rag-project-slavuta, теги lab-1 … lab-5.",
+c:[
+ {n:"Концепція RAG", d:"Ідея та базові поняття підходу.", c:[
+  {n:"RAG", a:"Retrieval-Augmented Generation (генерація, підсилена пошуком)", d:"Підхід, у якому модель не відповідає «з пам’яті», а отримує в промпті знайдені фрагменти документів. Це зменшує вигадування і дозволяє посилатися на джерела.", w:"Уся система.", l:"1–5"},
+  {n:"LLM", a:"Large Language Model (велика мовна модель)", d:"Нейромережа, яка продовжує текст. У проєкті — llama3.2:3b, запущена локально через Ollama.", w:"generation/", l:"4"},
+  {n:"Галюцинація", d:"Впевнена, але вигадана відповідь моделі, якої немає в джерелах. RAG і вимога цитувати джерела знижують ризик.", l:"4"},
+  {n:"Контекст", a:"context window (вікно контексту)", d:"Текст, який модель бачить у промпті: інструкція, запитання та знайдені чанки. Обмежений за довжиною, тому береться лише 3–5 чанків.", l:"4"},
+  {n:"Цитування та відмова", d:"Модель має називати номери джерел, на які спирається, і чесно відповісти «недостатньо інформації», якщо контекст не містить відповіді.", w:"generation/prompt.py", l:"4"},
+  {n:"Гібридна система ШІ", d:"Система, що поєднує кілька підходів: класичний пошук (BM25), нейронні ембедінги й генеративну модель.", l:"1–5"}
+ ]},
+ {n:"Дані та корпус", d:"Звідки беруться тексти і як вони готуються (Лаб. 1–2).", c:[
+  {n:"Simple English Wikipedia", d:"Вікіпедія спрощеною англійською. Короткі, зрозумілі статті; підходить для навчального проєкту. Запитання до системи — англійською, тема — наука.", l:"1"},
+  {n:"Hugging Face datasets", a:"HF — Hugging Face", d:"Бібліотека й сховище наборів даних. Звідси завантажується wikimedia/wikipedia, конфіг 20231101.simple (знімок від 1 листопада 2023).", w:"ingest/download.py", l:"2"},
+  {n:"Відбір підмножини", d:"Із повного дампа беруться лише статті з наукових категорій. Список заголовків отримано через MediaWiki API: 1 766 заголовків → 1 581 знайдено.", w:"ingest/select_subset.py, data/selection/", l:"2", c:[
+    {n:"MediaWiki API", a:"Application Programming Interface", d:"Програмний інтерфейс Вікіпедії. Через нього отримуємо список статей категорії без завантаження всього дампа.", w:"ingest/wiki_api.py"},
+    {n:"Обмеження відбору", d:"Беруться лише статті з прямих підкатегорій, тому деяких популярних статей (Volcano, DNA, Photosynthesis…) у корпусі немає. Це корисно для перевірки відмови.", l:"3"}
+  ]},
+  {n:"Очищення", d:"Видалення службового тексту, розмітки та «хвоста» (списки категорій і ключових слів у кінці статті). Після нього лишилось 1 533 документи.", w:"ingest/clean.py", l:"2", c:[
+    {n:"HTML / розмітка", a:"HyperText Markup Language", d:"Мова розмітки веб-сторінок. Теги й службові елементи прибираються перед індексацією.", w:"BeautifulSoup"},
+    {n:"BeautifulSoup", d:"Python-бібліотека (beautifulsoup4) для розбору HTML.", w:"ingest/clean.py"}
+  ]},
+  {n:"Чанкінг", a:"chunk — шматок, фрагмент", d:"Розбиття документів на фрагменти ~300 слів із перекриттям 15 %. Модель пошуку працює з чанками, а не цілими статтями. Результат — 2 383 чанки.", w:"ingest/chunk.py", l:"2", c:[
+    {n:"Перекриття", a:"overlap", d:"Частина тексту, яка повторюється у сусідніх чанках (15 %), щоб думка не обривалась на межі.", l:"2"},
+    {n:"chunk_id", d:"Унікальний ідентифікатор чанка у форматі <doc_id>-<NNN>, наприклад 56178-000. За ним звіряються пошук, оцінювання та цитування.", l:"2"},
+    {n:"Стоп-слова", a:"stop words", d:"Дуже поширені слова (the, is, of), які майже не несуть змісту. Список зберігається в chunk.py і повторно використовується в BM25.", w:"ingest/chunk.py", l:"2"}
+  ]},
+  {n:"chunks.jsonl", a:"JSONL — JSON Lines", d:"Текстовий файл, де кожен рядок — окремий JSON-об’єкт (один чанк). Єдине джерело даних для індексу та BM25. Єдиний файл даних, який зберігається в git.", w:"data/chunks/chunks.jsonl", l:"2"},
+  {n:"Data card", d:"Короткий паспорт набору даних: походження, ліцензія, розмір, обмеження, приклади.", w:"data/README.md", l:"2"}
+ ]},
+ {n:"Індексація (embeddings)", d:"Як тексти перетворюються на вектори і зберігаються для швидкого пошуку (Лаб. 3).", c:[
+  {n:"Embedding", a:"ембедінг, векторне представлення", d:"Набір чисел (вектор), який описує зміст тексту. Схожі за змістом тексти мають близькі вектори.", w:"embeddings/encoder.py", l:"3"},
+  {n:"bge-small-en-v1.5", a:"BGE — BAAI General Embedding", d:"Невелика англомовна модель ембедінгів від BAAI. Дає вектор із 384 чисел; працює на CPU.", w:"config/config.yaml → embeddings.model", l:"3", c:[
+    {n:"BAAI", a:"Beijing Academy of Artificial Intelligence", d:"Пекінська академія ШІ, авторка серії BGE."},
+    {n:"Розмірність 384", a:"dimension", d:"Довжина вектора. Усі чанки й запити мають 384 виміри.", l:"3"},
+    {n:"Query prefix", d:"Службова фраза «Represent this sentence for searching relevant passages: », яку рекомендовано додавати до запиту для моделей BGE. Не змінила Recall, але покращила MRR (0,685 → 0,750). У методичці її немає, але залишена в конфігурації.", w:"embeddings.query_prefix", l:"3"}
+  ]},
+  {n:"sentence-transformers", d:"Python-бібліотека для обчислення ембедінгів. Завантажує модель bge-small локально й кодує пакети текстів.", w:"embeddings/encoder.py", l:"3"},
+  {n:"L2-нормалізація", a:"L2 — евклідова норма (довжина вектора)", d:"Вектор ділиться на свою довжину, тому вона стає рівною 1. Тоді косинусна близькість дорівнює скалярному добутку, і порівняння стає швидшим і стабільнішим.", w:"normalize_embeddings=True", l:"3"},
+  {n:"Косинусна близькість", a:"cosine similarity", d:"Міра схожості двох векторів за кутом між ними: 1 — однаковий напрямок, 0 — не пов’язані. Оцінка в проєкті = 1 − відстань.", l:"3"},
+  {n:"Chroma", d:"Векторна база даних. Зберігає вектори, тексти й метадані чанків та шукає найближчі за вектором запиту. Колекція: science_chunks.", w:"embeddings/store.py", l:"3", c:[
+    {n:"Колекція", a:"collection", d:"Іменована таблиця в Chroma. У нас science_chunks: 2 383 записи.", l:"3"},
+    {n:"Метадані чанка", d:"Поля doc_id, title, url, chunk_index, n_chunks, n_words, char_start, char_end, chunk_id, які зберігаються разом із вектором.", w:"embeddings/index.py", l:"3"},
+    {n:"Шлях до індексу", d:"Chroma не вміє записувати індекс у шлях із кирилицею, тому в такому випадку індекс лежить у ~/.rag-project/chroma. Шлях можна задати змінною RAG_CHROMA_PATH.", w:"embeddings/store.py:chroma_path", l:"3"}
+  ]},
+  {n:"HNSW", a:"Hierarchical Navigable Small World", d:"Алгоритм наближеного пошуку найближчих сусідів. Будує багаторівневий граф: верхні рівні дозволяють швидко «підлетіти» до потрібної ділянки, нижні — уточнити результат.", w:"vector_store.hnsw", l:"3", c:[
+    {n:"ANN", a:"Approximate Nearest Neighbors (наближені найближчі сусіди)", d:"Клас алгоритмів, які шукають майже найближчі вектори значно швидше за повний перебір ціною невеликої втрати точності.", l:"3"},
+    {n:"max_neighbors (M)", d:"Скільки зв’язків має кожна вершина графа. У нас 16. Більше — точніше, але більше пам’яті.", l:"3"},
+    {n:"ef_construction", d:"Ширина пошуку під час побудови графа. У нас 100. Більше — якісніший граф, довша побудова.", l:"3"},
+    {n:"ef_search", d:"Ширина пошуку під час запиту. Перевірено 10, 50 і 200: результат збігається з точним перебором, тому лишили 10.", l:"3"},
+    {n:"Точний перебір", a:"brute force / exact search", d:"Порівняння запиту з усіма векторами. Використовується як еталон для перевірки HNSW.", w:"evaluation/recall.py", l:"3"}
+  ]}
+ ]},
+ {n:"Пошук (retrieval)", d:"Як за запитом знаходяться потрібні чанки (Лаб. 3–4).", c:[
+  {n:"Dense-пошук", a:"dense — щільний", d:"Пошук за змістом: запит і чанки перетворюються на щільні вектори (384 числа), знаходяться найближчі. Розуміє синоніми й перефразування, гірше з точними термінами.", w:"retrieval/dense.py", l:"3", c:[
+    {n:"top-k", d:"Кількість найкращих результатів, які повертає пошук (k = 5 за замовчуванням).", w:"retrieval.top_k"}
+  ]},
+  {n:"BM25", a:"Best Matching 25", d:"Класичний пошук за ключовими словами. Чанк отримує більше балів за рідкісні слова запиту; довгі чанки штрафуються. Добре знаходить точні терміни, імена, числа.", w:"retrieval/sparse.py (rank_bm25)", l:"4", c:[
+    {n:"rank_bm25", d:"Python-бібліотека з реалізацією BM25 (Okapi). Індекс будується в пам’яті з chunks.jsonl за кілька секунд.", l:"4"},
+    {n:"Токенізація", a:"tokenization", d:"Розбиття тексту на слова-токени. У нас: нижній регістр і видалення стоп-слів.", l:"4"},
+    {n:"IDF", a:"Inverse Document Frequency (обернена частота документів)", d:"Вага слова: чим рідше слово трапляється в корпусі, тим воно важливіше для пошуку. Складова BM25.", l:"4"},
+    {n:"Sparse-пошук", a:"sparse — розріджений", d:"Пошук за розрідженим представленням: вектор слів, де майже всі значення нульові. Протилежність dense.", l:"4"}
+  ]},
+  {n:"RRF", a:"Reciprocal Rank Fusion (злиття за оберненим рангом)", d:"Об’єднує кілька списків результатів у один за позиціями, а не за оцінками: score = Σ 1/(k + rank), k = 60. Чанк, який високо в обох списках, виграє.", w:"retrieval/hybrid.py", l:"4", c:[
+    {n:"Ранг", a:"rank", d:"Позиція чанка в списку результатів (1 — найкращий).", l:"4"},
+    {n:"k = 60", d:"Константа згладжування в RRF. Менший k сильніше підсилює верхні позиції.", w:"retrieval.rrf_k", l:"4"}
+  ]},
+  {n:"Гібридний пошук", a:"hybrid search", d:"Dense + BM25 з об’єднанням через RRF. Поєднує розуміння змісту й точність за словами.", w:"retrieval/hybrid.py", l:"4"}
+ ]},
+ {n:"Генерація (Лаб. 4)", d:"Як із знайдених чанків формується відповідь.", c:[
+  {n:"Ollama", d:"Програма для локального запуску відкритих мовних моделей. Працює як сервер на http://localhost:11434; моделі завантажуються командою ollama pull. Дані нікуди не надсилаються.", w:"generation/ollama_client.py", l:"4"},
+  {n:"llama3.2:3b", d:"Невелика модель Meta Llama 3.2 на 3 млрд параметрів (~2 ГБ). Працює на CPU, відповідь займає 10–60 с.", w:"generation.model", l:"4"},
+  {n:"Промпт", a:"prompt", d:"Текст, який отримує модель: інструкція, пронумеровані чанки (3–5) та запитання. Вимагає цитувати джерела за номерами й відмовляти, коли даних замало.", w:"generation/prompt.py", l:"4"},
+  {n:"Контракт виходу", a:"output contract", d:"Правила, яким має відповідати відповідь: текст плюс номери цитованих джерел. Код перевіряє, що номери входять до знайдених чанків; при порушенні — один повторний запит, інакше повідомлення про невпевненість.", w:"generation/contract.py", l:"4"},
+  {n:"CLI", a:"Command-Line Interface (інтерфейс командного рядка)", d:"Запуск із консолі: rag ask «запитання» виводить структуровану відповідь на екран або в JSON.", w:"src/rag/cli.py", l:"4"}
+ ]},
+ {n:"Оцінювання", d:"Як вимірюється якість (Лаб. 3 і далі).", c:[
+  {n:"Оцінювальний набір", a:"eval set", d:"20 запитань, для кожного відомий релевантний чанк. Складений до вимірювання, затверджений користувачем.", w:"tests/eval-set.jsonl", l:"3"},
+  {n:"Recall@k", a:"Recall at k (повнота на k)", d:"Частка запитів, для яких правильний чанк є серед перших k результатів. Результат: Recall@5 = 85 % (17/20), Recall@10 = 95 % (19/20).", w:"evaluation/recall.py", l:"3"},
+  {n:"MRR", a:"Mean Reciprocal Rank (середній обернений ранг)", d:"Середнє значення 1/rank правильного чанка. Показує, наскільки високо в списку він стоїть. З префіксом BGE: 0,750 проти 0,685 без нього.", w:"evaluation/recall.py", l:"3"},
+  {n:"Ground truth", d:"Еталонна відповідь: для кожного запиту — chunk_id, який має бути знайдено.", w:"tests/eval-set.jsonl", l:"3"},
+  {n:"Порівняння ретриверів", d:"У Лаб. 4: dense проти BM25 проти hybrid на 3–5 прикладах; 5–7 запитів включно з тими, на які відповіді в корпусі немає.", l:"4"}
+ ]},
+ {n:"Архітектура та модулі", d:"Конвеєр: ingest → embeddings → retrieval → generation → evaluation.", c:[
+  {n:"Конвеєр (pipeline)", d:"Послідовність стадій, кожну можна запустити окремо з консолі: rag ingest <stage>, rag index, rag search, rag ask, rag eval.", w:"src/rag/cli.py"},
+  {n:"src/rag/ingest", d:"select_subset → download → clean → chunk. Готує chunks.jsonl.", l:"2"},
+  {n:"src/rag/embeddings", d:"encoder (модель), store (Chroma), index (побудова індексу).", l:"3"},
+  {n:"src/rag/retrieval", d:"dense.py (Лаб. 3), sparse.py і hybrid.py (Лаб. 4).", l:"3–4"},
+  {n:"src/rag/generation", d:"Промпт, клієнт Ollama, контракт виходу.", l:"4"},
+  {n:"src/rag/evaluation", d:"Обчислення Recall@k та MRR.", l:"3"},
+  {n:"config.yaml", a:"YAML — YAML Ain’t Markup Language", d:"Єдиний файл налаштувань: шляхи, модель, параметри HNSW, k, RRF, модель генерації. Параметри не зашиваються в код.", w:"config/config.yaml"}
+ ]},
+ {n:"Інструменти та процес", d:"Середовище розробки, перевірка й здача.", c:[
+  {n:"Python та venv", a:"venv — virtual environment (віртуальне середовище)", d:"Python 3.9; залежності встановлені у .venv у корені проєкту.", w:".venv/"},
+  {n:"argparse", d:"Стандартна бібліотека Python для побудови CLI з підкомандами.", w:"src/rag/cli.py"},
+  {n:"pytest", d:"Фреймворк тестування. 15 тестів перевіряють очищення, чанкінг та метрики.", w:"tests/"},
+  {n:"Git і теги", d:"Кожна лабораторна — коміт із тегом lab-N у публічному репозиторії GitHub.", w:"github.com/aslavutai/rag-project-slavuta"},
+  {n:"Звіт", a:"PDF — Portable Document Format", d:"Для кожної лабораторної генерується report.html/md, з нього через headless Edge отримується PDF, який здається в DL.", w:"reports/lab-N/, scripts/build_report_labN.py"},
+  {n:"DL", a:"Distance Learning (дистанційне навчання)", d:"Система, до якої завантажується PDF-звіт."}
+ ]}
+]};
+
+/* ---------- підготовка даних ---------- */
+const PALETTE = ["#2563eb","#0d9488","#7c3aed","#d97706","#dc2626","#0891b2","#65a30d","#be185d"];
+const all = [];
+(function prep(n, parent, depth, color){
+  n.parent = parent; n.depth = depth; n.id = all.length; all.push(n);
+  n.children = n.c || [];
+  n.children.forEach((ch,i)=> prep(ch, n, depth+1, depth===0 ? PALETTE[i % PALETTE.length] : color));
+  n.color = color || "#1d2330";
+})(DATA, null, 0, null);
+
+const expanded = new Set([DATA.id]);
+DATA.children.forEach(ch => expanded.add(ch.id));
+let selected = null, hits = new Set();
+
+const W = 214, ROW = 44, COLW = 256, PAD = 20;
+const canvas = document.getElementById("canvas");
+const svg = document.getElementById("links");
+
+function visibleChildren(n){ return expanded.has(n.id) ? n.children : []; }
+
+function place(n, top){
+  const kids = visibleChildren(n);
+  if (!kids.length){ n.y = top + .5; return 1; }
+  let size = 0;
+  kids.forEach(k => { size += place(k, top + size); });
+  n.y = (kids[0].y + kids[kids.length-1].y) / 2;
+  return size;
+}
+
+function render(){
+  const total = place(DATA, 0);
+  let maxDepth = 0;
+  const nodes = [];
+  (function walk(n){ nodes.push(n); if (n.depth > maxDepth) maxDepth = n.depth; visibleChildren(n).forEach(walk); })(DATA);
+  const width = (maxDepth+1)*COLW + PAD*2, height = total*ROW + PAD*2;
+  canvas.style.width = width+"px"; canvas.style.height = height+"px";
+  svg.setAttribute("width", width); svg.setAttribute("height", height);
+
+  canvas.querySelectorAll(".node").forEach(e => e.remove());
+  let paths = "";
+  nodes.forEach(n => {
+    const x = PAD + n.depth*COLW, yc = PAD + n.y*ROW;
+    const el = document.createElement("div");
+    el.className = "node" + (n.depth===0?" root":"") + (n.depth===1?" l1":"") + (selected===n?" sel":"") + (hits.has(n.id)?" hit":"");
+    el.style.left = x+"px"; el.style.top = (yc-17)+"px"; el.style.setProperty("--c", n.color);
+    el.dataset.id = n.id;
+    const kids = n.children.length;
+    el.innerHTML = '<span class="t"></span>' + (n.l ? '<span class="lab">Лаб.'+n.l+'</span>' : '') +
+                   (kids ? '<span class="k">'+(expanded.has(n.id)?'▾':'▸')+kids+'</span>' : '');
+    el.querySelector(".t").textContent = n.n;
+    el.title = n.a ? n.n + " — " + n.a : n.n;
+    el.addEventListener("click", () => onClick(n));
+    canvas.appendChild(el);
+    visibleChildren(n).forEach(c => {
+      const x1 = x + W, y1 = yc, x2 = PAD + c.depth*COLW, y2 = PAD + c.y*ROW;
+      const mx = (x1 + x2)/2;
+      paths += '<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" stroke="'+c.color+'" stroke-opacity=".55"/>';
+    });
+  });
+  svg.innerHTML = paths;
+}
+
+function path(n){ const p=[]; for(let x=n; x; x=x.parent) p.unshift(x); return p; }
+
+function showDetail(n){
+  const d = document.getElementById("detail");
+  const crumbs = path(n).slice(0,-1).map(x=>x.n).join(" › ");
+  let h = '<div class="crumb">'+esc(crumbs||"Корінь")+'</div><h2>'+esc(n.n)+'</h2>';
+  if (n.a) h += '<div class="abbr">'+esc(n.a)+'</div>';
+  if (n.d) h += '<h3>Визначення</h3><p>'+esc(n.d)+'</p>';
+  if (n.w) h += '<h3>Де в проєкті</h3><p><code>'+esc(n.w)+'</code></p>';
+  if (n.l) h += '<h3>Лабораторна</h3><p>'+esc(n.l)+'</p>';
+  if (n.children.length){
+    h += '<h3>Вкладені елементи ('+n.children.length+')</h3>';
+    n.children.forEach(c => h += '<span class="chip" data-go="'+c.id+'">'+esc(c.n)+'</span>');
+  }
+  d.innerHTML = h;
+  d.querySelectorAll("[data-go]").forEach(e => e.addEventListener("click", () => select(all[+e.dataset.go], true)));
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function onClick(n){
+  if (n.children.length){ expanded.has(n.id) ? expanded.delete(n.id) : expanded.add(n.id); }
+  selected = n; showDetail(n); render();
+}
+function select(n, scroll){
+  for (let p = n.parent; p; p = p.parent) expanded.add(p.id);
+  selected = n; showDetail(n); render();
+  if (scroll){
+    const el = canvas.querySelector('[data-id="'+n.id+'"]');
+    if (el) el.scrollIntoView({block:"center", inline:"center", behavior:"smooth"});
+  }
+}
+
+/* ---------- кнопки, пошук, глосарій ---------- */
+document.getElementById("bExpand").onclick = () => { all.forEach(n => n.children.length && expanded.add(n.id)); render(); };
+document.getElementById("bCollapse").onclick = () => { expanded.clear(); expanded.add(DATA.id); DATA.children.forEach(c => expanded.add(c.id)); hits.clear(); document.getElementById("q").value=""; render(); };
+
+document.getElementById("q").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase();
+  hits.clear();
+  if (q){
+    all.forEach(n => {
+      if ((n.n+" "+(n.a||"")+" "+(n.d||"")).toLowerCase().includes(q)){
+        hits.add(n.id);
+        for (let p = n.parent; p; p = p.parent) expanded.add(p.id);
+      }
+    });
+  }
+  render();
+  const first = canvas.querySelector(".node.hit");
+  if (first) first.scrollIntoView({block:"center", inline:"center"});
+});
+
+const gloss = document.getElementById("gloss");
+document.getElementById("bGloss").onclick = () => {
+  const items = all.filter(n => n.a).sort((a,b) => a.n.localeCompare(b.n, "uk"));
+  document.getElementById("gList").innerHTML = items.map(n =>
+    '<div class="row" data-go="'+n.id+'"><b>'+esc(n.n)+'</b> — <span>'+esc(n.a)+'</span></div>').join("");
+  document.querySelectorAll("#gList .row").forEach(r => r.onclick = () => { gloss.style.display="none"; select(all[+r.dataset.go], true); });
+  gloss.style.display = "flex";
+};
+document.getElementById("gClose").onclick = () => gloss.style.display = "none";
+gloss.addEventListener("click", e => { if (e.target === gloss) gloss.style.display = "none"; });
+
+selected = DATA; showDetail(DATA); render();
+</script>
+</body>
+</html>
