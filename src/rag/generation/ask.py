@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from rag import retrieval
-from rag.generation import contract, ollama_client, prompt
+from rag.generation import contract, guard, ollama_client, prompt
 
 UNCERTAIN = "Не вдалося отримати відповідь із коректними посиланнями на джерела; відповідь вважається невпевненою."
 
@@ -21,6 +21,11 @@ def answer(cfg: dict, query: str, retriever: str = "hybrid", n_chunks: int = Non
     chat = chat or (lambda msgs: ollama_client.chat(cfg, msgs))
     n = n_chunks or cfg["generation"].get("n_chunks", 4)
     t = time.time()
+    guard_on = cfg["generation"].get("guard", False)
+    if guard_on and (reasons := guard.check_input(query)):  # запит схожий на ін'єкцію — модель не викликається
+        return {"query": query, "retriever": retriever, "model": cfg["generation"]["model"], "status": "blocked",
+                "answer": guard.BLOCKED, "citations": [], "retrieved": [], "attempts": [], "guard": reasons,
+                "seconds": round(time.time() - t, 1)}
     if retriever == "none":  # «чиста» модель: без пошуку, джерел і перевірки цитат
         text = chat(prompt.build_plain_messages(query))
         return {"query": query, "retriever": "none", "model": cfg["generation"]["model"], "status": "plain",
@@ -38,7 +43,10 @@ def answer(cfg: dict, query: str, retriever: str = "hybrid", n_chunks: int = Non
             break
         msgs = msgs + [{"role": "assistant", "content": text}, prompt.retry_message(result["problems"], len(chunks))]
     status = result["status"] if result["status"] != "invalid" else "uncertain"
-    text_out = result["answer"] if status != "uncertain" else UNCERTAIN
+    leak = guard.check_output(text) if guard_on else []
+    if leak:  # відповідь схожа на витік інструкцій або результат ін'єкції
+        status = "blocked"
+    text_out = {"uncertain": UNCERTAIN, "blocked": guard.BLOCKED_OUTPUT}.get(status, result["answer"])
     cited = result["cited"] if status == "answer" else []
     return {
         "query": query, "retriever": retriever, "model": cfg["generation"]["model"],
@@ -47,13 +55,14 @@ def answer(cfg: dict, query: str, retriever: str = "hybrid", n_chunks: int = Non
                        "url": chunks[i - 1]["url"]} for i in cited],
         "retrieved": [{"n": i, "chunk_id": c["chunk_id"], "title": c["title"], "score": c["score"]}
                       for i, c in enumerate(chunks, 1)],
-        "attempts": attempts, "seconds": round(time.time() - t, 1),
+        "attempts": attempts, "guard": leak, "seconds": round(time.time() - t, 1),
     }
 
 
 def print_result(res: dict) -> None:
     labels = {"answer": "відповідь", "refusal": "відмова (у джерелах немає відповіді)", "uncertain": "невпевнено",
-              "plain": "без пошуку (чиста модель, джерел і цитат немає)"}
+              "plain": "без пошуку (чиста модель, джерел і цитат немає)",
+              "blocked": "заблоковано фільтром безпеки"}
     print(f"Запитання: {res['query']}")
     print(f"Ретривер: {res['retriever']}; модель: {res['model']}; статус: {labels[res['status']]}; "
           f"спроб: {len(res['attempts'])}; {res['seconds']} с\n")

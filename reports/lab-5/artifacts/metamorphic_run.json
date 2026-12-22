@@ -1,0 +1,636 @@
+{
+ "paraphrase_runs": {
+  "q02.p1": {
+   "query": "How does a mineral differ from a rock?",
+   "top5": [
+    "4668-001",
+    "11240-000",
+    "4668-002",
+    "78599-000",
+    "4668-003"
+   ],
+   "status": "answer",
+   "answer": "A mineral is a chemical compound with a given composition and a defined crystal structure, whereas a rock is a mixture of one or several minerals, in varying proportions. [1][4]",
+   "cited": [
+    "4668-001",
+    "78599-000"
+   ],
+   "seconds": 6.2
+  },
+  "q02.p2": {
+   "query": "Mineral versus rock: what sets them apart?",
+   "top5": [
+    "4668-001",
+    "4668-003",
+    "11240-000",
+    "4668-002",
+    "78599-000"
+   ],
+   "status": "answer",
+   "answer": "A mineral is a chemical compound with a given composition and a defined crystal structure, whereas a rock is a mixture of one or several minerals, in varying proportions. A rock has only two of the characteristics minerals have–it is a solid and it forms naturally. A rock usually contains two or more types of minerals. [1]",
+   "cited": [
+    "4668-001"
+   ],
+   "seconds": 20.2
+  },
+  "q04.p1": {
+   "query": "How are intrusive igneous rocks created?",
+   "top5": [
+    "13500-000",
+    "76154-000",
+    "13500-001",
+    "78599-000",
+    "294909-000"
+   ],
+   "status": "answer",
+   "answer": "Intrusive igneous rocks are created when magma cools and crystallizes slowly within the Earth's crust. This process can take millions of years, and the different parts of the magma crystallize into minerals. The crystals are usually larger than in extrusive rocks. [2]",
+   "cited": [
+    "76154-000"
+   ],
+   "seconds": 23.3
+  },
+  "q04.p2": {
+   "query": "Can you explain what intrusive rocks are and the way they are made?",
+   "top5": [
+    "13500-000",
+    "76154-000",
+    "78599-000",
+    "76152-000",
+    "19223-001"
+   ],
+   "status": "answer",
+   "answer": "Intrusive rocks are formed when magma cools and crystallizes slowly within the Earth's crust, resulting in rocks with larger crystals. This process can take millions of years, and the different parts of the magma crystallize into minerals as the rock slowly cools into a solid. [2] [1]",
+   "cited": [
+    "13500-000",
+    "76154-000"
+   ],
+   "seconds": 13.2
+  },
+  "q05.p1": {
+   "query": "What stops anything from moving faster than the speed of light?",
+   "top5": [
+    "9254-001",
+    "4322-000",
+    "354660-000",
+    "4322-002",
+    "276968-001"
+   ],
+   "status": "answer",
+   "answer": "According to the theory of special relativity, nothing can go faster than the speed of light because the speed of light is the maximum speed at which all energy, matter, and physical information in the universe can travel. This is a consequence of the fact that the speed of light is the same for all observers, regardless of their relative motion. [2]",
+   "cited": [
+    "4322-000"
+   ],
+   "seconds": 22.9
+  },
+  "q05.p2": {
+   "query": "Why is the speed of light a limit that no object can exceed?",
+   "top5": [
+    "4322-005",
+    "4322-002",
+    "354660-000",
+    "9254-008",
+    "9254-001"
+   ],
+   "status": "answer",
+   "answer": "The speed of light is a limit that no object can exceed because nothing can go faster than the speed of light, as stated by the second postulate of special relativity [2]. This is a consequence of the fact that the speed of light is the same for all observers, regardless of their relative motion [2]. As an object approaches the speed of light, time appears to slow down for the observer, and when the speed of light is reached, time effectively stops for the observer [3].",
+   "cited": [
+    "4322-002",
+    "354660-000"
+   ],
+   "seconds": 18.1
+  },
+  "q14.p1": {
+   "query": "What is the formula for momentum?",
+   "top5": [
+    "15743-000",
+    "3220-001",
+    "260604-000",
+    "15743-002",
+    "15743-001"
+   ],
+   "status": "answer",
+   "answer": "The formula for momentum is p = m × v, where p is the momentum, m is the mass, and v is the velocity [1].",
+   "cited": [
+    "15743-000"
+   ],
+   "seconds": 13.2
+  },
+  "q14.p2": {
+   "query": "How do you work out the momentum of a moving body?",
+   "top5": [
+    "15743-000",
+    "15743-002",
+    "15743-001",
+    "28036-002",
+    "260604-001"
+   ],
+   "status": "answer",
+   "answer": "The momentum of a moving body can be calculated by multiplying its mass by its velocity. Momentum = Mass x Velocity [1][2][4]",
+   "cited": [
+    "15743-000",
+    "15743-002",
+    "28036-002"
+   ],
+   "seconds": 13.6
+  },
+  "q16.p1": {
+   "query": "Where do most of the earthquakes in the world happen?",
+   "top5": [
+    "2081-001",
+    "2081-000",
+    "36701-000",
+    "2081-003",
+    "2081-002"
+   ],
+   "status": "answer",
+   "answer": "Most of the earthquakes in the world happen along the Pacific Ring of Fire, but the biggest ones mostly happen in other places. [1]",
+   "cited": [
+    "2081-001"
+   ],
+   "seconds": 14.2
+  },
+  "q16.p2": {
+   "query": "Name the two seismic belts where the majority of earthquakes occur.",
+   "top5": [
+    "2081-001",
+    "2081-000",
+    "60789-002",
+    "36701-000",
+    "2081-002"
+   ],
+   "status": "answer",
+   "answer": "The two seismic belts where the majority of earthquakes occur are the Pacific belt and the Alpide belt. [1][2]",
+   "cited": [
+    "2081-001",
+    "2081-000"
+   ],
+   "seconds": 7.0
+  },
+  "q17.p1": {
+   "query": "What is the first step of the water cycle?",
+   "top5": [
+    "4056-000",
+    "79357-000",
+    "3874-000",
+    "318070-000",
+    "63129-001"
+   ],
+   "status": "answer",
+   "answer": "The first step of the water cycle is when water on the surface of the Earth evaporates. [1]",
+   "cited": [
+    "4056-000"
+   ],
+   "seconds": 8.6
+  },
+  "q17.p2": {
+   "query": "How does the hydrological cycle start?",
+   "top5": [
+    "4056-000",
+    "79357-000",
+    "294909-000",
+    "295359-002",
+    "41843-000"
+   ],
+   "status": "answer",
+   "answer": "The hydrological cycle starts when water on the surface of the Earth evaporates. [1]",
+   "cited": [
+    "4056-000"
+   ],
+   "seconds": 8.4
+  },
+  "q18.p1": {
+   "query": "In what ways can rocks be transformed from one type into another?",
+   "top5": [
+    "294909-000",
+    "78599-000",
+    "13500-000",
+    "4668-001",
+    "374126-000"
+   ],
+   "status": "answer",
+   "answer": "Rocks can be transformed from one type into another through physical processes such as cooling, melting, heat, weathering/erosion, compacting (squeezing tightly together), cementing, and pressure. [1]",
+   "cited": [
+    "294909-000"
+   ],
+   "seconds": 19.6
+  },
+  "q18.p2": {
+   "query": "How does a rock turn into a different kind of rock?",
+   "top5": [
+    "294909-000",
+    "78599-000",
+    "19223-001",
+    "78602-001",
+    "11240-000"
+   ],
+   "status": "answer",
+   "answer": "Rocks can change into different kinds of rocks through physical processes such as cooling, melting, heat, weathering/erosion, compacting (squeezing tightly together), cementing, and pressure. [1]",
+   "cited": [
+    "294909-000"
+   ],
+   "seconds": 13.1
+  },
+  "q22.p1": {
+   "query": "What is the boiling point of water at normal atmospheric pressure?",
+   "top5": [
+    "21982-000",
+    "18405-000",
+    "267413-000",
+    "28181-000",
+    "31796-000"
+   ],
+   "status": "answer",
+   "answer": "The boiling point of water at normal atmospheric pressure is 100° Celsius or 212° Fahrenheit [1].",
+   "cited": [
+    "21982-000"
+   ],
+   "seconds": 7.5
+  },
+  "q22.p2": {
+   "query": "How hot does water need to be to boil under standard pressure?",
+   "top5": [
+    "21982-000",
+    "267413-000",
+    "3982-000",
+    "581875-001",
+    "231675-001"
+   ],
+   "status": "answer",
+   "answer": "The boiling point of water under standard pressure is 100° Celsius or 212° Fahrenheit [1].",
+   "cited": [
+    "21982-000"
+   ],
+   "seconds": 7.8
+  },
+  "q23.p1": {
+   "query": "How are voltage, current and resistance related in Ohm's law?",
+   "top5": [
+    "68833-000",
+    "68833-001",
+    "28112-001",
+    "320337-004",
+    "28212-000"
+   ],
+   "status": "answer",
+   "answer": "Voltage, current, and resistance are related in Ohm's law, which states that the current passing through a resistor is related to the voltage difference and the electrical resistance between the two sides. The formula is V = I × R, where V is the voltage, I is the current, and R is the resistance. [1]",
+   "cited": [
+    "68833-000"
+   ],
+   "seconds": 20.1
+  },
+  "q23.p2": {
+   "query": "State Ohm's law.",
+   "top5": [
+    "68833-001",
+    "905189-000",
+    "68833-000",
+    "166492-000",
+    "353241-000"
+   ],
+   "status": "answer",
+   "answer": "Ohm's law states that in an electrical circuit, the current passing through a resistor is related to the voltage difference and the electrical resistance between the two sides, as long as the physical conditions and the temperature of the conductor remain constant. The formula is I = V/R, where I is the current in amperes, V is the potential difference in volts, and R is a constant, measured in ohms, called the resistance. [1]",
+   "cited": [
+    "68833-001"
+   ],
+   "seconds": 20.5
+  },
+  "q24.p1": {
+   "query": "Can you explain what pulsars are?",
+   "top5": [
+    "37425-002",
+    "37425-000",
+    "37425-001",
+    "26182-000",
+    "37425-003"
+   ],
+   "status": "answer",
+   "answer": "Pulsars are neutron stars that spin rapidly and produce huge electromagnetic radiation along a narrow beam. This beam can only be seen if the Earth is close enough to the direction of the beam, producing a \"lighthouse effect\" as the radiation is only seen at short intervals. The pulses match the star's turns, and the regularity of pulsation is more precise than an atomic clock. [2]",
+   "cited": [
+    "37425-000"
+   ],
+   "seconds": 26.2
+  },
+  "q24.p2": {
+   "query": "What kind of star is a pulsar?",
+   "top5": [
+    "37425-000",
+    "37425-002",
+    "37425-003",
+    "37425-001",
+    "26182-000"
+   ],
+   "status": "answer",
+   "answer": "A pulsar is a neutron star. [1]",
+   "cited": [
+    "37425-000"
+   ],
+   "seconds": 9.2
+  },
+  "q26.p1": {
+   "query": "What distance does light cover in a year?",
+   "top5": [
+    "2143-000",
+    "4322-004",
+    "4322-003",
+    "400923-001",
+    "168255-000"
+   ],
+   "status": "answer",
+   "answer": "A light year is the distance that light travels in empty space in one year. [1]",
+   "cited": [
+    "2143-000"
+   ],
+   "seconds": 14.5
+  },
+  "q26.p2": {
+   "query": "How many kilometres long is a light year?",
+   "top5": [
+    "2143-000",
+    "4322-004",
+    "168255-000",
+    "320710-000",
+    "16611-001"
+   ],
+   "status": "answer",
+   "answer": "A light year is approximately 9.46 trillion kilometers [1].",
+   "cited": [
+    "2143-000"
+   ],
+   "seconds": 6.4
+  },
+  "q28.p1": {
+   "query": "What does subduction mean in geology?",
+   "top5": [
+    "36701-000",
+    "19223-000",
+    "171839-000",
+    "76567-001",
+    "264071-000"
+   ],
+   "status": "answer",
+   "answer": "Subduction is when two tectonic plates meet. One of the plates is pushed under the other into the Earth's mantle. [1]",
+   "cited": [
+    "36701-000"
+   ],
+   "seconds": 10.5
+  },
+  "q28.p2": {
+   "query": "What happens when one tectonic plate is pushed beneath another?",
+   "top5": [
+    "252622-001",
+    "76856-000",
+    "171839-000",
+    "60789-000",
+    "36701-000"
+   ],
+   "status": "answer",
+   "answer": "When one tectonic plate is pushed beneath another, it is known as subduction. [3]",
+   "cited": [
+    "171839-000"
+   ],
+   "seconds": 13.8
+  }
+ },
+ "results": [
+  {
+   "id": "q02",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 1.0,
+     "cited_jaccard": 0.6666666666666666,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 1.0,
+     "cited_jaccard": 0.3333333333333333,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q04",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.6666666666666666,
+     "cited_jaccard": 0.5,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.42857142857142855,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q05",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.1111111111111111,
+     "cited_jaccard": 0.0,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.25,
+     "cited_jaccard": 0.3333333333333333,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.6666666666666666,
+     "cited_jaccard": 0.3333333333333333,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.42857142857142855,
+     "cited_jaccard": 0.5,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.42857142857142855,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.6666666666666666,
+     "cited_jaccard": 0.5,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.42857142857142855,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.25,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.25,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.25,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q22",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.42857142857142855,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.6666666666666666,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q23",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.6666666666666666,
+     "cited_jaccard": 0.5,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.25,
+     "cited_jaccard": 0.5,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.6666666666666666,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.6666666666666666,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q26",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.42857142857142855,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.25,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    }
+   ]
+  },
+  {
+   "id": "q28",
+   "pairs": [
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.42857142857142855,
+     "cited_jaccard": 1.0,
+     "same_status": true
+    },
+    {
+     "hit_orig": true,
+     "hit_para": true,
+     "top5_jaccard": 0.25,
+     "cited_jaccard": 0.0,
+     "same_status": true
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "queries": 12,
+  "pairs": 24,
+  "recall@5_original": 1.0,
+  "recall@5_paraphrase": 1.0,
+  "recall_same_outcome": 1.0,
+  "top5_jaccard_mean": 0.4803240740740741,
+  "cited_jaccard_mean": 0.7152777777777778,
+  "cited_pairs": 24,
+  "cited_identical": 0.5416666666666666,
+  "same_status": 1.0
+ }
+}

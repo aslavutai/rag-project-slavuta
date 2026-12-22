@@ -15,7 +15,7 @@ RAG-система (Retrieval-Augmented Generation) — **помічник з п
 | 2. Збір даних | відбір, завантаження, очищення, чанкування, data card | `lab-2` | [reports/lab-2/](reports/lab-2/), `src/rag/ingest/` |
 | 3. Ембединги | векторний індекс, пошук, Recall@k | `lab-3` | [reports/lab-3/](reports/lab-3/), `src/rag/embeddings/`, `src/rag/retrieval/dense.py`, `src/rag/evaluation/` |
 | 4. Пошук і генерація | dense + BM25 + RRF, Ollama, цитати, контракт виходу | `lab-4` | [reports/lab-4/](reports/lab-4/), `src/rag/retrieval/`, `src/rag/generation/` |
-| 5. Тестування | gold-set, поведінкові й метаморфні тести | — | `src/rag/evaluation/`, `tests/` (заплановано) |
+| 5. Тестування | золотий набір, поведінкові й метаморфні тести, проби ін'єкції | `lab-5` | [reports/lab-5/](reports/lab-5/), `src/rag/evaluation/`, `tests/` |
 
 ## Архітектура
 
@@ -99,8 +99,21 @@ rag compare                                                  # Recall@5/@10 і M
 `k` для RRF і розмір пулу кандидатів — розділ `retrieval`. Відповідь має посилатися на джерела як `[n]`; контракт
 (`generation/contract.py`) перевіряє, що номери існують, робить одну повторну спробу, інакше повертає «невпевнено».
 
+### Тестування (Лаб. 5)
+
+```powershell
+rag gold                                   # золотий набір (38 запитів): Recall@5, валідні цитати, коректні відмови
+rag metamorphic                            # інваріантність до перефразування (tests/paraphrases.jsonl)
+pytest tests/test_behavior.py --run-llm    # поведінкові тести (MFT / INV / DIR), викликають Ollama
+python scripts/run_injection_probes.py     # проби ін'єкції промпта без захисту й із захистом
+```
+
+Звичайний `pytest` пропускає тести з викликом моделі; з `--run-llm` вони виконуються (~1 хв). Прогін `rag gold`
+займає 10–15 хв і кешується по запитах (`--fresh` — почати заново). Фільтри ін'єкцій — `generation/guard.py`
+(`generation.guard` у конфігурації).
+
 Допоміжні разові інструменти — у [scripts/](scripts/) (`corpus_preview.py`, `estimate_science_subset.py`,
-`make_data_card.py`, `make_search_examples.py`, `make_lab4_examples.py`, `build_report_lab2.py`, `build_report_lab3.py`, `build_report_lab4.py`). Тести: `pytest`.
+`make_data_card.py`, `make_search_examples.py`, `make_lab4_examples.py`, `build_report_lab2.py`, `build_report_lab3.py`, `build_report_lab4.py`, `run_injection_probes.py`, `build_report_lab5.py`). Тести: `pytest`.
 
 ## Структура репозиторію
 
@@ -113,9 +126,9 @@ src/rag/
   embeddings/          кодування чанків, індекс Chroma (`rag index`)           (Лаб. 3)
   retrieval/           dense.py, sparse.py (BM25), hybrid.py (RRF) — `rag search` (Лаб. 3–4)
   generation/          промпт, виклик Ollama, контракт виходу, `rag ask`       (Лаб. 4)
-  evaluation/          recall.py (`rag eval`), retrievers.py (`rag compare`)   (Лаб. 3–4)
+  evaluation/          recall, retrievers (`rag compare`), gold, metamorphic    (Лаб. 3–5)
 scripts/               разові інструменти (огляд корпусу, генерація data card)
-tests/                 автотести (pytest) та оцінювальний набір eval-set.jsonl
+tests/                 автотести (pytest), eval-set.jsonl (Лаб. 3), gold-set.jsonl і paraphrases.jsonl (Лаб. 5)
 reports/lab-N/         те, що здається: звіт, data card; artifacts/ — статистика стадій
 docs/mindmap.html      mind map архітектури, технологій і термінів (відкрити в браузері)
 rag.cmd                запуск `rag` без встановлення пакета (Windows)

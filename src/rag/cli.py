@@ -95,6 +95,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="none — чиста модель без пошуку й джерел (для порівняння з RAG)")
     ak.add_argument("-n", type=int, help="скільки чанків передати моделі (типово generation.n_chunks)")
     ak.add_argument("--json", help="додатково записати структурований результат у цей JSON-файл")
+    gd = sub.add_parser("gold", help="наскрізне оцінювання на золотому наборі tests/gold-set.jsonl (Лаб. 5)")
+    gd.add_argument("--retriever", choices=["dense", "bm25", "hybrid"], default="hybrid")
+    gd.add_argument("--fresh", action="store_true", help="не використовувати кеш попереднього прогону")
+    sub.add_parser("metamorphic", help="метаморфні тести: інваріантність до перефразування запитів (Лаб. 5)")
     sub.add_parser("compare", help="порівняти dense / bm25 / hybrid на оцінювальному наборі (Лаб. 4)")
     sub.add_parser("status", help="показати наявні артефакти стадій")
     return p
@@ -114,6 +118,14 @@ def main(argv=None) -> int:
     if args.group == "ask":
         from rag.generation import ask
         ask.run(cfg, args.query, args.retriever, args.n, args.json)
+        return 0
+    if args.group == "gold":
+        from rag.evaluation import gold
+        gold.run(cfg, args.retriever, args.fresh)
+        return 0
+    if args.group == "metamorphic":
+        from rag.evaluation import metamorphic
+        metamorphic.run(cfg)
         return 0
     if args.group in ("index", "eval", "compare"):
         run_stage(args.group, args.group, cfg)
